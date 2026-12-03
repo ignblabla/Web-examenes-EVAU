@@ -2,9 +2,10 @@
 // "Qué entra en este examen": cada tema con sus ejercicios en el examen, en el orden del
 // examen, y en los idiomas el título del texto. Va encima del enunciado para que lo primero
 // que se lea sea contenido propio. Sale de src/data/ejercicios.ts y de los MDX de temas.
+// Cada tema enlaza con #tema=<slug>, que activa el filtro de la misma página (FiltroTemas).
 import type { CollectionEntry } from "astro:content"
 import type { Asignatura } from "../data/asignaturas"
-import { rotuloEnFrase, rutaTemaGeneral, titulosTextos } from "../data/examenes"
+import { rotuloEnFrase, titulosTextos } from "../data/examenes"
 import { ejercicios as rotulos } from "../data/ejercicios"
 
 interface Props {
@@ -13,9 +14,11 @@ interface Props {
   partes: CollectionEntry<"ejercicios">[]
   // Línea de la redacción ("Writing: bloque C, con…"), si el examen tiene redacciones modelo.
   redaccion?: string
+  // Slug del filtro del Writing, si lo tiene.
+  libre?: string
 }
 
-const { asignatura, partes, redaccion } = Astro.props
+const { asignatura, partes, redaccion, libre } = Astro.props
 
 const filas = asignatura.temas
   .map((tema) => {
@@ -39,16 +42,16 @@ const filas = asignatura.temas
         Qué entra en este examen
       </h2>
       <p>
-        Los ejercicios resueltos en esta página y el tema de cada uno. Cada tema enlaza con todos sus
-        ejercicios de Selectividad desde 2021, para practicarlo a fondo.
+        Los ejercicios resueltos en esta página y el tema de cada uno. Pulsa un tema para ver solo sus
+        ejercicios.
       </p>
       <ul class="year-topics">
         {filas.map(({ tema, etiquetas, titulos }) => (
           <li>
-            <a href={rutaTemaGeneral(asignatura.slug, tema)}>{tema.termino ?? tema.titulo}</a>{": "}{rotuloEnFrase(etiquetas)}{titulos.length === 1 && <>, con el texto «<span lang={asignatura.idioma}>{titulos[0]}</span>»</>}{titulos.length > 1 && <>, con dos textos para elegir: {titulos.map((t, i) => <>{i > 0 && " y "}«<span lang={asignatura.idioma}>{t}</span>»</>)}</>}.
+            <a href={`#tema=${tema.slug}`}>{tema.termino ?? tema.titulo}</a>{": "}{rotuloEnFrase(etiquetas)}{titulos.length === 1 && <>, con el texto «<span lang={asignatura.idioma}>{titulos[0]}</span>»</>}{titulos.length > 1 && <>, con dos textos para elegir: {titulos.map((t, i) => <>{i > 0 && " y "}«<span lang={asignatura.idioma}>{t}</span>»</>)}</>}.
           </li>
         ))}
-        {redaccion && <li>{redaccion}.</li>}
+        {redaccion && <li>{libre ? <a href={`#tema=${libre}`}>{redaccion.split(":")[0]}</a> : redaccion.split(":")[0]}:{redaccion.slice(redaccion.indexOf(":") + 1)}.</li>}
       </ul>
     </section>
   )

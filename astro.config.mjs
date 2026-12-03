@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import { defineConfig } from 'astro/config'
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
@@ -15,12 +16,30 @@ const ocultas = [
   ...asignaturas.filter((a) => !a.indexable).map((a) => `/${a.slug}/`),
 ]
 
+// Antiguas páginas de tema, eliminadas: /<asignatura>/temas/<tema>/ va a la página de la
+// asignatura y /<asignatura>/temas/<tema>/<año>/, a la de ese año de la asignatura. Salen de las
+// carpetas de src/content/ejercicios, las mismas que generaban esas páginas. GitHub Pages no
+// permite redirecciones 301 de servidor: Astro escribe en cada ruta antigua una página con
+// meta refresh inmediato, canonical al destino y noindex, que Google trata como una redirección
+// permanente. No entran en el sitemap.
+const carpetas = (ruta) =>
+  fs.readdirSync(ruta, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+const redirecciones = {}
+for (const asignatura of carpetas('src/content/ejercicios')) {
+  for (const tema of carpetas(`src/content/ejercicios/${asignatura}`)) {
+    redirecciones[`/${asignatura}/temas/${tema}/`] = `/${asignatura}/`
+    for (const anio of carpetas(`src/content/ejercicios/${asignatura}/${tema}`))
+      redirecciones[`/${asignatura}/temas/${tema}/${anio}/`] = `/${asignatura}/${anio}/`
+  }
+}
+
 // https://astro.build/config
 export default defineConfig({
   // Dominio definitivo de la web: se usa en las URL canónicas y en el sitemap.
   site: 'https://selectividadresuelta.es',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
+  redirects: redirecciones,
   integrations: [
     // Los rehypePlugins de mdx() sustituyen a los de markdown, así que KaTeX se repite aquí; después,
     // cada fórmula se guarda como una cadena de HTML (ver el plugin).
@@ -28,7 +47,11 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const ruta = new URL(page).pathname
-        return !sinSitemap.includes(ruta) && !ocultas.some((o) => ruta.startsWith(o))
+        return (
+          !sinSitemap.includes(ruta) &&
+          !ocultas.some((o) => ruta.startsWith(o)) &&
+          !(ruta in redirecciones)
+        )
       },
       // Solo loc y lastmod. lastmod es la fecha que se ve en la página (git o anotada a mano);
       // si no hay fecha real, no se pone.

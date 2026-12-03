@@ -9,7 +9,6 @@ import {
   rutaCurso,
   rutaExtraordinaria,
   rutaNombres,
-  rutaTemaGeneral,
 } from "../data/examenes"
 import { orientacionesDe, rutaOrientaciones } from "../data/orientaciones"
 import { autor, contacto, sitio } from "../data/sitio"
@@ -57,14 +56,15 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Convocatoria extraordinaria](${url(rutaExtraordinaria)}): los exámenes de julio de todos los años`,
     `- [Exámenes de años anteriores](${url(rutaAnteriores)}): PEvAU y PAU`,
     "",
-    "## Ejercicios por temas",
+    "## Temas",
+    "",
+    "Cada examen lleva las soluciones visibles y un filtro para ver solo los ejercicios de un tema. La página de cada asignatura explica qué suele caer de cada tema y enlaza los últimos exámenes en los que ha salido.",
     "",
     ...publicadas.flatMap((a) => {
       const temas = a.temas.filter((t) => ejercicios.some((e) => e.data.asignatura === a.slug && e.data.tema === t.slug))
-      return temas.length
-        ? [`### ${a.nombre}`, "", ...temas.map((t) => `- [${nombreCompleto(t)}](${url(rutaTemaGeneral(a.slug, t))})`), ""]
-        : []
+      return temas.length ? [`- ${a.nombre}: ${temas.map((t) => nombreCompleto(t)).join(", ")}`] : []
     }),
+    "",
     "## Orientaciones oficiales explicadas",
     "",
     ...publicadas.flatMap((a) => {

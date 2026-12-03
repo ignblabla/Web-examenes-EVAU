@@ -99,13 +99,16 @@ export interface Tema {
   queCae?: string
 }
 
-export function rutaTema(asignatura: string, tema: Tema, anio: number) {
-  return `/${asignatura}/temas/${tema.slug}/${anio}/`
+// Un examen abierto con el filtro de un tema ya puesto: solo se ven sus ejercicios. Es un hash,
+// no una URL nueva: la página indexable sigue siendo la del examen.
+export function rutaFiltro(asignatura: string, anio: number, examen: Examen, tema: Tema) {
+  return `${rutaExamen(asignatura, anio, examen)}#tema=${tema.slug}`
 }
 
-// Página general del tema, con los ejercicios de todos los años.
-export function rutaTemaGeneral(asignatura: string, tema: Tema) {
-  return `/${asignatura}/temas/${tema.slug}/`
+// La tarjeta de un tema en la página de la asignatura (qué entra y dónde ha caído). No hay
+// páginas de tema: las antiguas /<asignatura>/temas/… redirigen (astro.config.mjs).
+export function anclaTema(asignatura: string, tema: Tema) {
+  return `/${asignatura}/#tema-${tema.slug}`
 }
 
 // Nombre del tema como lo usa el examen: "Integrales", "Reading".

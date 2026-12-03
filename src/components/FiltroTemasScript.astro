@@ -1,0 +1,106 @@
+---
+// Script del filtro por temas y de los botones de soluciones del examen completo. Va en línea y
+// justo después del enunciado para que, si el alumno tenía las soluciones ocultas, no se vean
+// un instante al cargar. Sin dependencias.
+// - Filtro: oculta con la clase is-filtrado los elementos del enunciado cuyos temas (data-tema,
+//   ver src/lib/marcar-temas.ts) no están marcados, y lo sin tema (data-sin-tema) en cuanto hay
+//   filtro. Se refleja en la URL con #tema=integrales (o #tema=integrales,funciones), que se
+//   aplica al cargar y al cambiar el hash: así un enlace puede abrir el examen ya filtrado.
+// - Soluciones: el botón global las oculta o muestra todas, también las de los ejercicios que el
+//   filtro oculta, y guarda la preferencia en localStorage para los demás exámenes. Cada
+//   solución tiene su botón para verla u ocultarla sola.
+---
+
+<script is:inline>
+  ;(() => {
+    const hoja = document.querySelector(".official-statement")
+    const barra = document.querySelector("[data-exam-tools]")
+    if (!hoja || !barra) return
+    const estado = barra.querySelector("[data-filtro-estado]")
+
+    // Soluciones
+    const CLAVE = "selectividadresuelta:soluciones"
+    const global = barra.querySelector("[data-soluciones]")
+    const soluciones = [...hoja.querySelectorAll(".solution--plegable")].map((caja, i) => {
+      const cuerpo = caja.querySelector(".solution-body")
+      const boton = caja.querySelector(".solution-toggle")
+      cuerpo.id = `solucion-${i + 1}`
+      boton.setAttribute("aria-controls", cuerpo.id)
+      boton.hidden = false
+      return { caja, cuerpo, boton }
+    })
+    const poner = (s, visible) => {
+      s.cuerpo.hidden = !visible
+      s.caja.classList.toggle("is-oculta", !visible)
+      s.boton.setAttribute("aria-expanded", String(visible))
+      s.boton.textContent = `${visible ? "Ocultar" : "Ver"} ${s.boton.dataset.nombre || "solución"}`
+    }
+    const todas = (visible) => {
+      for (const s of soluciones) poner(s, visible)
+      if (!global) return
+      global.setAttribute("aria-expanded", String(visible))
+      global.textContent = visible ? "Ocultar todas las soluciones" : "Mostrar todas las soluciones"
+    }
+    for (const s of soluciones) s.boton.addEventListener("click", () => poner(s, s.cuerpo.hidden))
+    if (global) {
+      global.setAttribute("aria-controls", soluciones.map((s) => s.cuerpo.id).join(" "))
+      global.addEventListener("click", () => {
+        const visible = global.getAttribute("aria-expanded") !== "true"
+        todas(visible)
+        try {
+          localStorage.setItem(CLAVE, visible ? "visibles" : "ocultas")
+        } catch {}
+      })
+    }
+    let preferencia = null
+    try {
+      preferencia = localStorage.getItem(CLAVE)
+    } catch {}
+    if (preferencia === "ocultas") todas(false)
+
+    // Filtro por temas
+    const botones = [...barra.querySelectorAll("[data-filtro]")]
+    const temas = botones.map((b) => b.dataset.filtro).filter(Boolean)
+    const nombre = (slug) => botones.find((b) => b.dataset.filtro === slug)?.textContent.trim() ?? slug
+    const elementos = [...hoja.querySelectorAll(":scope > [data-tema], :scope > [data-sin-tema]")]
+    let marcados = new Set()
+
+    const aplicar = (nuevos) => {
+      marcados = new Set([...nuevos].filter((t) => temas.includes(t)))
+      for (const b of botones)
+        b.setAttribute("aria-pressed", String(b.dataset.filtro ? marcados.has(b.dataset.filtro) : marcados.size === 0))
+      for (const el of elementos) {
+        const suyos = (el.dataset.tema ?? "").split(" ").filter(Boolean)
+        el.classList.toggle("is-filtrado", marcados.size > 0 && !suyos.some((t) => marcados.has(t)))
+      }
+      const lista = [...marcados].map(nombre)
+      estado.textContent = lista.length
+        ? `Se muestran solo los ejercicios de ${lista.length > 1 ? `${lista.slice(0, -1).join(", ")} y ${lista.at(-1)}` : lista[0]}.`
+        : "Se muestra el examen completo."
+    }
+    const delHash = () => {
+      const m = location.hash.match(/^#tema=([a-z0-9,-]+)$/)
+      return new Set(m ? m[1].split(",") : [])
+    }
+    const alHash = () => {
+      const hash = marcados.size ? `#tema=${[...marcados].join(",")}` : ""
+      history.replaceState(null, "", `${location.pathname}${location.search}${hash}`)
+    }
+
+    for (const b of botones)
+      b.addEventListener("click", () => {
+        const slug = b.dataset.filtro
+        const nuevos = new Set(marcados)
+        if (!slug) nuevos.clear()
+        else if (nuevos.has(slug)) nuevos.delete(slug)
+        else nuevos.add(slug)
+        aplicar(nuevos)
+        alHash()
+      })
+    window.addEventListener("hashchange", () => aplicar(delHash()))
+
+    aplicar(delHash())
+    estado.textContent = ""
+    barra.hidden = botones.length === 0 && !global
+  })()
+</script>

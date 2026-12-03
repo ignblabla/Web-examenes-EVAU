@@ -3,6 +3,9 @@ import "katex/dist/katex.min.css"
 import { getCollection, render, type CollectionEntry } from "astro:content"
 import BotonPdf from "../../../components/BotonPdf.astro"
 import EnlacesRelacionados, { type Enlace } from "../../../components/EnlacesRelacionados.astro"
+import EnunciadoTemas from "../../../components/EnunciadoTemas.astro"
+import FiltroTemas from "../../../components/FiltroTemas.astro"
+import FiltroTemasScript from "../../../components/FiltroTemasScript.astro"
 import Icon from "../../../components/Icon.astro"
 import PieImpresion from "../../../components/PieImpresion.astro"
 import Bloque from "../../../components/oficial/Bloque.astro"
@@ -15,6 +18,7 @@ import Resuelto from "../../../components/oficial/Resuelto.astro"
 import IndiceExamen from "../../../components/IndiceExamen.astro"
 import Redaccion from "../../../components/Redaccion.astro"
 import { buscarAsignatura, nombreSeo, nombresSeo, otraLengua } from "../../../data/asignaturas"
+import { temasEnOrden } from "../../../lib/marcar-temas"
 import { cabeceras } from "../../../data/cabeceras"
 import {
   convocatoriaSeo,
@@ -24,8 +28,8 @@ import {
   prueba,
   rutaAnio,
   rutaCurso,
+  nombreTema,
   rutaExamen,
-  rutaTema,
   tipoLargo,
 } from "../../../data/examenes"
 import { fechaLarga, fechasDe } from "../../../data/fechas"
@@ -82,7 +86,18 @@ const nombreRedaccion = slug === "frances" ? "la expression écrite" : "Writing"
 const redaccion = conRedacciones
   ? `${slug === "frances" ? "Expression écrite" : "Writing"}: bloque ${slug === "frances" && anio >= 2026 ? "III" : "C"}, con una redacción modelo de cada tema`
   : undefined
-const publicados =new Set((await getCollection("examenes")).map((e) => e.id))
+// Filtro por temas: los temas en el orden en que aparecen en el examen, con su nombre corto
+// (el de la etiqueta de cada ejercicio). En los idiomas, el Writing tiene también su botón.
+const temasFiltro = temasEnOrden(entrada.body ?? "")
+  .map((s) => asignatura.temas.find((t) => t.slug === s))
+  .filter((t) => t !== undefined)
+  .map((t) => ({ slug: t.slug, nombre: t.corto ?? nombreTema(t) }))
+const libre = conRedacciones
+  ? { slug: "redaccion", nombre: slug === "frances" ? "Expression écrite" : "Writing" }
+  : undefined
+const botonesFiltro = libre ? [...temasFiltro, libre] : temasFiltro
+const nombresFiltro = Object.fromEntries(temasFiltro.map((t) => [t.slug, t.nombre]))
+const publicados = new Set((await getCollection("examenes")).map((e) => e.id))
 const publicado = (asig: string, a: number, conv: string) => publicados.has(`${asig}/${a}/${conv}`)
 
 // Las mismas fechas que el <lastmod> del sitemap: salen de la ruta de la página.
@@ -164,12 +179,6 @@ if (otra && publicado(otra.slug, anio, convocatoria))
     etiqueta: `Misma convocatoria en ${otra.nombre}`,
     texto: `Examen de ${otra.nombre} de ${nombre} resuelto`,
     href: rutaExamen(otra.slug, anio, examen),
-  })
-for (const tema of temasResueltos)
-  enlaces.push({
-    etiqueta: "Practicar por temas",
-    texto: `${tema.termino ?? tema.titulo} de ${asignatura.nombre}: los exámenes de ${anio}`,
-    href: rutaTema(slug, tema, anio),
   })
 enlaces.push({
   etiqueta: `Curso ${curso.curso}`,
@@ -266,7 +275,7 @@ const jsonLd = {
       <p class="hero-lead">
         {
           resuelto
-            ? `Este es el examen oficial de ${examen.tipo === "reserva" ? "la " : ""}${nombre} de la ${presentacion}, corregido y con las soluciones de ${bloquesResueltos} explicadas pregunta a pregunta${conRedacciones ? ` y una redacción modelo de cada tema de ${nombreRedaccion}` : ""}. Intenta cada ejercicio antes de mirar su solución.`
+            ? `Este es el examen oficial de ${examen.tipo === "reserva" ? "la " : ""}${nombre} de la ${presentacion}, corregido y con las soluciones de ${bloquesResueltos} explicadas pregunta a pregunta${conRedacciones ? ` y una redacción modelo de cada tema de ${nombreRedaccion}` : ""}. Para practicar sin ver las respuestas, oculta las soluciones con el botón de encima del enunciado; también puedes ver solo los ejercicios de un tema.`
             : `Este es el examen oficial de ${examen.tipo === "reserva" ? "la " : ""}${nombre} de la ${presentacion}. Las soluciones aún no están publicadas.`
         }
       </p>
@@ -284,7 +293,8 @@ const jsonLd = {
 
   <section class="exam-body">
     <div class="container">
-      <IndiceExamen asignatura={asignatura} partes={ejercicios} redaccion={redaccion} />
+      <IndiceExamen asignatura={asignatura} partes={ejercicios} redaccion={redaccion} libre={libre?.slug} />
+      <FiltroTemas temas={botonesFiltro} soluciones={resuelto || conRedacciones} />
 
       <article class="exam-sheet">
         {cabecera && <Cabecera cabecera={cabecera} />}
@@ -292,18 +302,12 @@ const jsonLd = {
           class={`official-statement official-statement--${entrada.data.formato}`}
           lang={asignatura.idioma}
         >
-          <Content components={{ Bloque, Datos, Ecuacion, Ejercicio, Nuclido, Redaccion, Resuelto }} />
+          <EnunciadoTemas nombres={nombresFiltro} libre={libre}>
+            <Content components={{ Bloque, Datos, Ecuacion, Ejercicio, Nuclido, Redaccion, Resuelto }} />
+          </EnunciadoTemas>
         </div>
       </article>
-      {
-        /* La primera solución sale abierta, como muestra de cómo están resueltos; el resto,
-           plegadas. En línea y justo después del examen para que no se vea cerrarse y abrirse. */
-        resuelto && (
-          <script is:inline>
-            document.querySelector(".exam-sheet .solution--plegable")?.setAttribute("open", "")
-          </script>
-        )
-      }
+      <FiltroTemasScript />
 
       <EnlacesRelacionados id="sigue-practicando" titulo="Sigue practicando" enlaces={enlaces} />
 
@@ -313,12 +317,4 @@ const jsonLd = {
       </a>
     </div>
   </section>
-
-  <script>
-    // Al imprimir salen todas las soluciones, también las plegadas.
-    window.addEventListener("beforeprint", () => {
-      for (const solucion of document.querySelectorAll<HTMLDetailsElement>(".solution--plegable"))
-        solucion.open = true
-    })
-  </script>
 </Base>

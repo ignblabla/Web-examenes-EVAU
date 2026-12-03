@@ -1,29 +1,32 @@
 ---
 // Solución de un ejercicio, intercalada en el enunciado justo después de la pregunta.
 // Va en español aunque el enunciado esté en inglés o en francés.
-// Plegable, empieza cerrada tras un botón; el texto sigue en el HTML para los buscadores.
+// Siempre visible en el HTML. Con plegable lleva un botón para ocultarla y volver a verla, que
+// solo aparece cuando carga el script del examen (FiltroTemasScript.astro): sin JavaScript se ve
+// el examen completo con todas las soluciones. "nombre" es lo que dice el botón: "Ver solución",
+// "Ver redacción".
 interface Props {
   titulo?: string
   plegable?: boolean
+  nombre?: string
 }
 
-const { titulo = "Solución", plegable = false } = Astro.props
+const { titulo = "Solución", plegable = false, nombre = "solución" } = Astro.props
 ---
 
 {
   plegable ? (
-    <details class="solution solution--plegable" lang="es">
-      <summary class="solution-summary">
-        <span class="solution-label">{titulo}</span>
-        <span class="solution-toggle" aria-hidden="true">
-          <span class="solution-toggle-open">Mostrar</span>
-          <span class="solution-toggle-close">Ocultar</span>
-        </span>
-      </summary>
+    <div class="solution solution--plegable" lang="es">
+      <div class="solution-summary">
+        <p class="solution-label">{titulo}</p>
+        <button type="button" class="solution-toggle" data-nombre={nombre} aria-expanded="true" hidden>
+          Ocultar {nombre}
+        </button>
+      </div>
       <div class="solution-body">
         <slot />
       </div>
-    </details>
+    </div>
   ) : (
     <div class="solution" lang="es">
       <p class="solution-label">{titulo}</p>

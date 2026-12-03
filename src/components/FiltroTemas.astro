@@ -1,0 +1,41 @@
+---
+// Barra de herramientas del examen completo, encima del enunciado: un botón por cada tema del
+// examen para ver solo sus ejercicios ("Todos" por defecto, se pueden marcar varios) y un botón
+// para ocultar o mostrar todas las soluciones. Sale oculta y la muestra el script
+// (FiltroTemasScript.astro): sin JavaScript no hay botones que no hagan nada y se ve todo.
+interface Props {
+  temas: { slug: string; nombre: string }[]
+  // Si el examen no tiene soluciones, no hay botón de soluciones.
+  soluciones: boolean
+}
+
+const { temas, soluciones } = Astro.props
+---
+
+<div class="exam-tools" data-exam-tools hidden>
+  {
+    temas.length > 1 && (
+      <div class="exam-tools-temas">
+        <p class="exam-tools-label" id="filtro-temas">Ver solo un tema</p>
+        <div class="exam-filters" role="group" aria-labelledby="filtro-temas">
+          <button type="button" class="exam-filter" data-filtro="" aria-pressed="true">
+            Todos
+          </button>
+          {temas.map((t) => (
+            <button type="button" class="exam-filter" data-filtro={t.slug} aria-pressed="false">
+              {t.nombre}
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  {
+    soluciones && (
+      <button type="button" class="exam-solutions-toggle" data-soluciones aria-expanded="true">
+        Ocultar todas las soluciones
+      </button>
+    )
+  }
+  <p class="visualmente-oculto" aria-live="polite" data-filtro-estado></p>
+</div>

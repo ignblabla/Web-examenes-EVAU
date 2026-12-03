@@ -1,4 +1,4 @@
-import { nombreCompleto, nombreTema, type Curso, type Tema } from "./examenes"
+import type { Curso, Tema } from "./examenes"
 
 export interface Asignatura {
   slug: string
@@ -21,9 +21,6 @@ export interface Asignatura {
   nombreCorto?: string
   // Nombre aún más corto, solo para los title que no caben con "Andalucía" ("Mates CCSS").
   abreviatura?: string
-  // Se añade al nombre del tema en el title de su página general si otra asignatura tiene un
-  // tema con el mismo nombre (Funciones, Probabilidad…), para que los title no se repitan.
-  sufijoTema?: string
   // Exámenes de reserva que existen en un curso, si no son los cuatro (en Física de 2026
   // solo se ha encontrado la reserva 1). Las demás no se muestran.
   reservas?: Record<number, number>
@@ -133,7 +130,6 @@ export const asignaturas: Asignatura[] = [
     intro:
       "Matemáticas CCSS (Matemáticas Aplicadas a las Ciencias Sociales II, las «mates sociales») es una de las asignaturas de la PAU de Andalucía (antes PEvAU, también conocida como EBAU). Su examen dura 1 hora y 30 minutos. Desde 2026 tiene cuatro ejercicios: álgebra o programación lineal (3 puntos), funciones (3 puntos) y dos de probabilidad y estadística (2 puntos cada uno), con dos opciones, A) y B), en algunos de ellos. En 2024 y 2025 eran cuatro bloques y se elegía un ejercicio de 2.5 puntos en cada uno; de 2021 a 2023, cuatro de los ocho ejercicios, de al menos tres bloques. Aquí tienes todas las convocatorias resueltas paso a paso, con las gráficas y siguiendo los criterios oficiales de corrección.",
     soluciones: "justificadas y gráficas",
-    sufijoTema: "CCSS",
     temas: temas([
       {
         titulo: "Matrices y determinantes",
@@ -278,31 +274,6 @@ export function buscarAsignatura(slug: string) {
   const asignatura = asignaturas.find((a) => a.slug === slug)
   if (!asignatura) throw new Error(`Asignatura desconocida: ${slug}`)
   return asignatura
-}
-
-// Title de la página general de un tema (sin la asignatura, que va en el H1, la descripción
-// y las migas): la primera opción que quepa en 60 caracteres. Si otra asignatura tiene un tema
-// con el mismo nombre, se añade el sufijo de la asignatura (Funciones CCSS) para no repetir title.
-export function tituloTemaGeneral(asignatura: Asignatura, tema: Tema) {
-  const repetido = asignaturas.some(
-    (a) => a.slug !== asignatura.slug && a.temas.some((t) => nombreTema(t) === nombreTema(tema)),
-  )
-  const sufijo = repetido && asignatura.sufijoTema ? ` ${asignatura.sufijoTema}` : ""
-  const nombre = nombreCompleto(tema) + sufijo
-  const corto = (tema.corto ?? nombreTema(tema)) + sufijo
-  // En los idiomas, si el nombre en español no cabe, se quita antes de bajar a c) y d):
-  // "Reading: ejercicios resueltos…". El nombre en español sigue en el H1 y la descripción.
-  const sinEspanol = tema.espanol ? [nombreTema(tema) + sufijo] : []
-  const opciones = [
-    ...[nombre, ...sinEspanol].flatMap((n) => [
-      `${n}: ejercicios resueltos Selectividad Andalucía`,
-      `${n} Selectividad Andalucía: ejercicios resueltos`,
-    ]),
-    `${nombre} Selectividad Andalucía resueltos`,
-    ...sinEspanol.map((n) => `${n} Selectividad Andalucía resueltos`),
-    `${corto} Selectividad Andalucía resueltos`,
-  ]
-  return opciones.find((t) => t.length <= 60) ?? opciones.at(-1)!
 }
 
 // La otra lengua extranjera (Inglés ↔ Francés), para enlazar la misma convocatoria.

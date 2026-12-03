@@ -853,7 +853,6 @@
   opacity: 0.86;
 }
 
-
 .subject-detail {
   display: block;
   padding-top: 17px;
@@ -1835,6 +1834,54 @@ footer {
   line-height: 0.95;
 }
 
+/* Tarjeta de un tema: qué suele caer y los últimos exámenes en los que ha salido, que abren el
+   examen con el filtro del tema puesto. */
+.topics-lead {
+  max-width: 68ch;
+  margin: -30px 0 40px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.topic-card--tone h3 {
+  margin-bottom: 14px;
+  padding-bottom: 0;
+}
+
+.topic-text {
+  margin: 0 0 auto;
+  padding-bottom: 22px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.topic-recent-title {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid currentColor;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.topic-years.topic-recent {
+  margin: 10px 0 0;
+  padding: 0;
+  border-top: 0;
+  list-style: none;
+}
+
+.topic-recent a {
+  width: 100%;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.topic-count {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
 /* Rejilla de tres columnas iguales: todas las pastillas miden lo mismo (publicadas, en negrita,
    o pendientes), así que todas las tarjetas reparten los años en las mismas filas. */
 .topic-years {
@@ -2385,7 +2432,6 @@ footer {
   font-size: 12px;
 }
 
-
 .exam-updated a {
   color: inherit;
   text-decoration: underline;
@@ -2445,8 +2491,149 @@ footer {
 }
 
 /* La hoja del examen sube sobre la cabecera con margen negativo; tras el recuadro, no. */
-.exam-index + .exam-sheet {
+.exam-index + .exam-sheet,
+.exam-index + .exam-tools + .exam-sheet {
   margin-top: 0;
+}
+
+/* Barra del examen, encima del enunciado: filtro por temas y botón de todas las soluciones.
+   Sale oculta (hidden) y la muestra el script del examen. */
+.exam-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 28px;
+  max-width: 960px;
+  margin: -24px auto 24px;
+  font-family: var(--sans);
+}
+
+.exam-tools[hidden] {
+  display: none;
+}
+
+.exam-tools-label {
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.exam-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exam-filter,
+.exam-solutions-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.exam-filter:hover {
+  border-color: var(--teal);
+}
+
+/* Marcado: en verde y con una marca, para que no dependa solo del color. */
+.exam-filter[aria-pressed="true"] {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: white;
+}
+
+.exam-filter[aria-pressed="true"]::before {
+  content: "✓";
+  font-size: 12px;
+}
+
+.exam-solutions-toggle {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: white;
+}
+
+.exam-solutions-toggle:hover {
+  border-color: var(--teal);
+  background: var(--teal);
+}
+
+.exam-solutions-toggle[aria-expanded="false"] {
+  border-color: var(--lime-dark);
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.exam-filter:focus-visible,
+.exam-solutions-toggle:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* Ejercicios que el filtro deja fuera. !important porque algunos rótulos del enunciado tienen
+   su propio display. */
+.official-statement .is-filtrado {
+  display: none !important;
+}
+
+/* Tema de cada ejercicio, dentro de su rótulo. */
+.official-statement .tema-etiqueta {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #e4efe9;
+  color: var(--teal);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+  vertical-align: 0.15em;
+  white-space: nowrap;
+}
+
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 560px) {
+  .exam-tools {
+    margin-top: -32px;
+  }
+
+  .exam-filter,
+  .exam-solutions-toggle {
+    min-height: 36px;
+    padding: 0 13px;
+  }
 }
 
 .year-notes p {
@@ -3325,131 +3512,6 @@ footer {
   }
 }
 
-/* Página de un tema y un año: un bloque por examen, cada uno con su enunciado y soluciones. */
-.topic-exam {
-  max-width: 960px;
-  margin: 0 auto;
-}
-
-.topic-exam + .topic-exam {
-  margin-top: 16px;
-}
-
-.topic-exam[open] + .topic-exam,
-.topic-exam + .topic-exam[open] {
-  margin-top: 48px;
-}
-
-.topic-exam:first-child {
-  margin-top: -40px;
-}
-
-.topic-exam-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
-  position: relative;
-  padding: 22px 28px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  cursor: pointer;
-  list-style: none;
-  transition: border-color 0.2s ease;
-}
-
-.topic-exam-head::-webkit-details-marker {
-  display: none;
-}
-
-.topic-exam-head:hover {
-  border-color: var(--teal);
-}
-
-.topic-exam-head:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 2px;
-}
-
-.topic-exam:not([open]) .topic-exam-head {
-  margin-bottom: 0;
-}
-
-.topic-exam-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
-}
-
-.topic-exam-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--teal);
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.topic-exam-toggle::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.2s ease;
-}
-
-.topic-exam[open] .topic-exam-toggle::after {
-  transform: translateY(2px) rotate(-135deg);
-}
-
-.topic-exam-toggle-close,
-.topic-exam[open] .topic-exam-toggle-open {
-  display: none;
-}
-
-.topic-exam[open] .topic-exam-toggle-close {
-  display: inline;
-}
-
-.topic-exam-type {
-  margin: 0 0 4px;
-  color: var(--teal);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.topic-exam-head h2 {
-  margin: 0;
-  font-family: var(--serif);
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.topic-exam .exam-sheet {
-  margin-top: 0;
-}
-
-@media (max-width: 560px) {
-  .topic-exam-head {
-    flex-direction: column;
-    align-items: flex-start;
-    margin-inline: -8px;
-    padding: 18px 14px;
-  }
-
-  .topic-exam-head h2 {
-    font-size: 32px;
-  }
-}
-
 /* Solución intercalada en el enunciado: se distingue del examen impreso por la letra
    y el color de la web. */
 .official-statement .solution {
@@ -3504,7 +3566,9 @@ footer {
   text-transform: uppercase;
 }
 
-/* Solución plegada: una barra con el rótulo y un botón para desplegarla. */
+/* Solución con su botón: una barra con el rótulo y el botón para ocultarla o verla. La
+   solución se ve de entrada (también sin JavaScript); el script del examen la oculta con el
+   atributo hidden en su cuerpo y la clase is-oculta en la caja. */
 .official-statement .solution--plegable {
   padding: 0;
 }
@@ -3515,18 +3579,6 @@ footer {
   justify-content: space-between;
   gap: 16px;
   padding: 11px 18px;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-
-.official-statement .solution-summary::-webkit-details-marker {
-  display: none;
-}
-
-.official-statement .solution-summary:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 2px;
 }
 
 .official-statement .solution-summary .solution-label {
@@ -3537,21 +3589,34 @@ footer {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px;
+  min-height: 30px;
+  padding: 4px 12px;
   border: 1px solid var(--teal);
   border-radius: 999px;
+  background: transparent;
   color: var(--teal);
+  font: inherit;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
+  cursor: pointer;
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
 }
 
-.official-statement .solution-summary:hover .solution-toggle {
+.official-statement .solution-toggle[hidden] {
+  display: none;
+}
+
+.official-statement .solution-toggle:hover {
   background: var(--teal);
   color: #fff;
+}
+
+.official-statement .solution-toggle:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
 }
 
 .official-statement .solution-toggle::after {
@@ -3560,21 +3625,16 @@ footer {
   height: 6px;
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
+  transform: translateY(1px) rotate(-135deg);
   transition: transform 0.2s ease;
 }
 
-.official-statement .solution--plegable[open] .solution-toggle::after {
-  transform: translateY(1px) rotate(-135deg);
+.official-statement .solution--plegable.is-oculta .solution-toggle::after {
+  transform: translateY(-2px) rotate(45deg);
 }
 
-.official-statement .solution-toggle-close,
-.official-statement .solution--plegable[open] .solution-toggle-open {
+.official-statement .solution-body[hidden] {
   display: none;
-}
-
-.official-statement .solution--plegable[open] .solution-toggle-close {
-  display: inline;
 }
 
 .official-statement .solution-body {
@@ -3678,18 +3738,6 @@ footer {
   }
 }
 
-.topic-exam-head .text-link {
-  align-items: center;
-  /* Tamaño mínimo de un objetivo táctil. */
-  min-height: 24px;
-  white-space: nowrap;
-}
-
-.topic-exam-head .text-link svg {
-  width: 14px;
-  height: 14px;
-}
-
 .official-statement--ingles > .en-block:first-child {
   margin-top: 0;
 }
@@ -3750,9 +3798,9 @@ footer {
   .related,
   .exam-back,
   .solution-toggle,
-  .topic-exam-toggle,
-  .topic-exam-head .text-link,
   .exam-index,
+  .exam-tools,
+  .tema-etiqueta,
   ins.adsbygoogle,
   .google-auto-placed,
   button {
@@ -3761,8 +3809,7 @@ footer {
 
   .hero,
   .exam-body,
-  .exam-sheet,
-  .topic-exam-head {
+  .exam-sheet {
     background: white !important;
   }
 
@@ -3839,26 +3886,10 @@ footer {
     color: #000;
   }
 
-  /* Ejercicios por temas: cada examen con su título, todos desplegados. */
-  .topic-exam,
-  .topic-exam + .topic-exam,
-  .topic-exam[open] + .topic-exam,
-  .topic-exam + .topic-exam[open],
-  .topic-exam:first-child {
-    max-width: none;
-    margin: 8mm 0 0;
-  }
-
-  .topic-exam-head {
-    padding: 0 0 2mm;
-    margin-bottom: 3mm;
-    border: 0;
-    border-bottom: 1pt solid #000;
-    break-after: avoid;
-  }
-
-  .topic-exam .exam-sheet {
-    margin-top: 0;
+  /* Al imprimir salen todas las soluciones, también las que el alumno ha ocultado. El filtro
+     por temas sí se respeta: se puede imprimir solo un tema. */
+  .official-statement .solution-body[hidden] {
+    display: block !important;
   }
 
   /* No partir fórmulas, figuras ni tablas entre dos hojas. */
@@ -3900,255 +3931,6 @@ footer {
   }
 }
 
-/* ---------- Página general de un tema ---------- */
-/* Índice arriba y, debajo, los enunciados de todos los años; las soluciones están en las
-   páginas por año, a las que lleva el botón "Ver la solución" de cada enunciado. */
-
-.topic-index {
-  position: relative;
-  max-width: 960px;
-  margin: -40px auto 0;
-  padding: 32px 40px 36px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-}
-
-.topic-tip {
-  margin: 0 0 18px;
-  color: var(--teal);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.topic-index h2 {
-  margin: 0 0 18px;
-  font-family: var(--serif);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.topic-index-years {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 22px 32px;
-}
-
-.topic-index-year h3 {
-  margin: 0 0 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--line);
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 400;
-}
-
-.topic-index-year ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.topic-index-year li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 0;
-  font-size: 14px;
-}
-
-.topic-index-year li a:first-child:hover {
-  color: var(--teal);
-  text-decoration: underline;
-}
-
-.topic-index-exam {
-  flex-shrink: 0;
-  color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: underline;
-}
-
-.topic-year {
-  max-width: 960px;
-  margin: 0 auto;
-}
-
-.topic-year-title {
-  margin: 72px 0 0;
-  font-family: var(--serif);
-  font-size: 56px;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.topic-item {
-  margin-top: 32px;
-  scroll-margin-top: 24px;
-}
-
-.topic-item-head {
-  padding: 18px 28px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-bottom: 0;
-}
-
-.topic-item-head h3 {
-  margin: 0;
-  font-family: var(--serif);
-  font-size: 30px;
-  font-weight: 400;
-  line-height: 1.1;
-}
-
-.topic-item-label {
-  color: var(--ink-soft);
-}
-
-.topic-item .exam-sheet {
-  margin-top: 0;
-}
-
-.topic-item-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 28px;
-  padding: 20px 28px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-top: 0;
-}
-
-.topic-item-actions .text-link {
-  align-items: center;
-}
-
-.topic-item-actions svg {
-  width: 14px;
-  height: 14px;
-}
-
-/* En la página de un tema y un año: enlace a la página general, encima del título. */
-.topic-general-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 18px;
-  padding-bottom: 3px;
-  border-bottom: 1px solid currentColor;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.topic-general-link svg {
-  width: 14px;
-  height: 14px;
-}
-
-/* En el examen completo: enlace a la página general del tema tras cada bloque de ejercicios. */
-.official-statement .topic-more {
-  margin: 4px 0 24px;
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.official-statement .topic-more a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--teal);
-  border-bottom: 1px solid currentColor;
-  text-decoration: none;
-}
-
-.official-statement .topic-more svg {
-  width: 13px;
-  height: 13px;
-}
-
-/* En la tarjeta de cada tema (página de la asignatura): primero la página general. */
-.topic-card h3 a:hover {
-  text-decoration: underline;
-}
-
-.topic-all {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-  padding-top: 14px;
-  border-top: 1px solid currentColor;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.topic-all svg {
-  width: 14px;
-  height: 14px;
-}
-
-.topic-all + .topic-years {
-  padding-top: 0;
-  border-top: 0;
-}
-
-@media (max-width: 560px) {
-  .topic-index {
-    margin-inline: -8px;
-    padding: 24px 18px 26px;
-  }
-
-  .topic-year-title {
-    margin-top: 56px;
-    font-size: 44px;
-  }
-
-  .topic-item-head,
-  .topic-item-actions {
-    margin-inline: -8px;
-    padding-inline: 14px;
-  }
-
-  .topic-item-head h3 {
-    font-size: 24px;
-  }
-}
-
-@media print {
-  /* Solo los enunciados: fuera el índice, los botones y los enlaces a otras páginas. */
-  .topic-index,
-  .topic-item-actions,
-  .topic-general-link,
-  .topic-more {
-    display: none !important;
-  }
-
-  .topic-year-title {
-    margin: 8mm 0 0;
-    font-size: 20pt;
-  }
-
-  .topic-item {
-    margin-top: 6mm;
-  }
-
-  .topic-item-head {
-    padding: 0 0 2mm;
-    border: 0;
-    border-bottom: 1pt solid #000;
-    background: white !important;
-    break-after: avoid;
-  }
-
-  .topic-item-head h3 {
-    font-size: 14pt;
-  }
-}
 
 /* ---------- Páginas de todas las asignaturas: curso, extraordinaria y años anteriores ---------- */
 

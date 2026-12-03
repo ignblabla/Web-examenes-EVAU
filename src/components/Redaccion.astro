@@ -21,7 +21,7 @@ const palabras = texto
   .filter((p) => /[\p{L}\p{N}]/u.test(p)).length
 ---
 
-<Solucion plegable titulo={titulo}>
+<Solucion plegable titulo={titulo} nombre="redacción">
   <div class="writing-model" lang={idioma} set:html={texto} />
   <p class="writing-count">{palabras} palabras.</p>
   {comentario && <Fragment set:html={comentario} />}

@@ -4,7 +4,7 @@
 // idiomas, los textos de la comprensión lectora. Todo sale de los datos y de los enunciados.
 import { getCollection } from "astro:content"
 import { buscarAsignatura } from "../data/asignaturas"
-import { cursos, examenesDe, rotuloEnFrase, rutaTema, titulosTextos } from "../data/examenes"
+import { cursos, examenesDe, rotuloEnFrase, rutaFiltro, titulosTextos } from "../data/examenes"
 import { ejercicios as rotulos } from "../data/ejercicios"
 import { formatoDe } from "../data/formatos"
 
@@ -33,7 +33,11 @@ const temas = idioma
           .map((ex) => {
             const partes = archivos.filter((a) => a.data.tema === tema.slug && a.data.convocatoria === ex.slug)
             const etiquetas = partes.flatMap((p) => rotulos[p.id] ?? [])
-            return { examen: ex.titulo, rotulo: etiquetas.length > 0 ? rotuloEnFrase(etiquetas) : "" }
+            return {
+              examen: ex.titulo,
+              href: rutaFiltro(slug, anio, ex, tema),
+              rotulo: etiquetas.length > 0 ? rotuloEnFrase(etiquetas) : "",
+            }
           })
           .filter((a) => a.rotulo)
         const iguales = apariciones.length > 0 && apariciones.every((a) => a.rotulo === apariciones[0].rotulo)
@@ -81,22 +85,22 @@ const unoODos = (n: number) => (n === 1 ? "uno" : String(n))
       </h2>
       <p>
         En qué ejercicio salió cada tema en {examenes.length === 1 ? "el examen" : `los ${examenes.length} exámenes`} de{" "}
-        {anio}. Cada tema enlaza con sus ejercicios de ese año, resueltos.
+        {anio}. Cada convocatoria enlaza con su examen resuelto, con solo los ejercicios de ese tema a la vista.
       </p>
       <ul class="year-topics">
         {temas.map(({ tema, apariciones, iguales }) => (
           <li>
-            <a href={rutaTema(slug, tema, anio)}>{tema.titulo}</a>{iguales && apariciones.length === examenes.length ? (
+            <strong>{tema.titulo}</strong>{iguales && apariciones.length === examenes.length ? (
               <span>
                 {examenes.length === 1 ? ": " : `: en los ${examenes.length} exámenes, `}
-                {apariciones[0].rotulo}.
+                {apariciones[0].rotulo}{examenes.length > 1 && <>{" ("}{apariciones.map((a, i) => <>{i > 0 && ", "}<a href={a.href}>{a.examen.toLowerCase()}</a></>)})</>}{examenes.length === 1 && <> (<a href={apariciones[0].href}>ver el ejercicio</a>)</>}.
               </span>
             ) : (
               <span>
                 {apariciones.length === examenes.length
                   ? `: en ${examenes.length === 1 ? "el examen" : `los ${examenes.length} exámenes`}. `
                   : `: en ${unoODos(apariciones.length)} de los ${examenes.length} exámenes. `}
-                {apariciones.map((a) => `${a.examen}, ${a.rotulo}`).join("; ")}.
+                {apariciones.map((a, i) => <>{i > 0 && "; "}<a href={a.href}>{a.examen}</a>, {a.rotulo}</>)}.
               </span>
             )}
           </li>
@@ -120,7 +124,7 @@ const unoODos = (n: number) => (n === 1 ? "uno" : String(n))
       <ul class="year-topics">
         {textos.map((t) => (
           <li>
-            <a href={`${rutaTema(slug, comprension, anio)}#${examenes.find((e) => e.titulo === t.examen)?.slug}`}>
+            <a href={rutaFiltro(slug, anio, examenes.find((e) => e.titulo === t.examen)!, comprension)}>
               {t.examen}
             </a>{": "}{t.titulos.map((x, i) => <>{i > 0 && " y "}«<span lang={asignatura.idioma}>{x}</span>»</>)}.
           </li>

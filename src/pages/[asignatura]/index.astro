@@ -14,8 +14,7 @@ import {
   rutaCurso,
   rutaExamen,
   rutaExtraordinaria,
-  rutaTema,
-  rutaTemaGeneral,
+  rutaFiltro,
   ultimoAnio,
   type Examen,
 } from "../../data/examenes"
@@ -49,12 +48,26 @@ const totalExamenes = cursosAsignatura.reduce((n, c) => n + examenesDe(c).length
 const publicados = new Set((await getCollection("examenes")).map((e) => e.id))
 const publicado = (anio: number, e: Examen) => publicados.has(`${slug}/${anio}/${e.slug}`)
 
-// Igual con los temas: un año se enlaza si tiene ejercicios de algún examen.
-const temasPublicados = new Set(
-  (await getCollection("ejercicios"))
-    .filter((e) => e.data.asignatura === slug)
-    .map((e) => `${e.data.tema}/${e.data.anio}`),
+// Cada tema, con los exámenes más recientes en los que ha caído (del más nuevo al más antiguo y
+// en el orden de cada curso: junio, julio y reservas). Enlazan al examen con el filtro del tema
+// puesto (#tema=…). No hay páginas de tema.
+const ejerciciosAsignatura = (await getCollection("ejercicios")).filter((e) => e.data.asignatura === slug)
+const recientes = 6
+const ultimosDe = (tema: string) =>
+  cursosAsignatura
+    .flatMap((c) => examenesDe(c).map((e) => ({ anio: c.anio, examen: e })))
+    .filter(
+      ({ anio, examen }) =>
+        publicado(anio, examen) &&
+        ejerciciosAsignatura.some(
+          (e) => e.data.tema === tema && e.data.anio === anio && e.data.convocatoria === examen.slug,
+        ),
+    )
+const totalPublicados = cursosAsignatura.reduce(
+  (n, c) => n + examenesDe(c).filter((e) => publicado(c.anio, e)).length,
+  0,
 )
+const textoTema = (t: Asignatura["temas"][number]) => t.queCae ?? t.intro ?? ""
 
 // Cada tema tiene su propio tono: una escala del color de la asignatura que
 // va del más intenso (primer tema) al más claro (último), sin repetir ninguno.
@@ -149,7 +162,7 @@ const jsonLd = {
         <p class="hero-lead">
           {
             asignatura.intro ??
-              "Todas las convocatorias de cada curso, la ordinaria, la extraordinaria y los cuatro exámenes de reserva, y los ejercicios agrupados por temas, con su resolución completa."
+              "Todas las convocatorias de cada curso, la ordinaria, la extraordinaria y los cuatro exámenes de reserva, con su resolución completa y un filtro para ver solo los ejercicios de cada tema."
           }
           {
             orientaciones && (
@@ -291,40 +304,53 @@ const jsonLd = {
       <div class="topics-heading">
         <div>
           <span class="section-index section-index--light">02</span>
-          <p class="section-kicker section-kicker--light">Ejercicios resueltos por temas</p>
+          <p class="section-kicker section-kicker--light">Los temas del examen</p>
         </div>
         <h2>
-          Practica un tema.
+          Qué entra.
           <br />
-          <em>Año a año.</em>
+          <em>Dónde ha caído.</em>
         </h2>
       </div>
+      <p class="topics-lead">
+        Lo que suele caer de cada tema y los últimos exámenes en los que ha salido. Cada enlace abre
+        el examen con solo los ejercicios de ese tema; desde ahí puedes volver a verlo entero.
+      </p>
 
       <div class="topic-grid">
         {
-          temas.map((t, i) => (
-            <article class="topic-card topic-card--tone" style={tono(i)}>
-              <span class="topic-number">Tema {i + 1}</span>
-              <h3>
-                <a href={rutaTemaGeneral(slug, t)}>{t.titulo}</a>
-              </h3>
-              <a href={rutaTemaGeneral(slug, t)} class="topic-all">
-                Todos los ejercicios
-                <Icon name="arrow-up-right" />
-              </a>
-              <div class="topic-years">
-                {cursosAsignatura.map((c) =>
-                  temasPublicados.has(`${t.slug}/${c.anio}`) ? (
-                    <a href={rutaTema(slug, t, c.anio)} aria-label={`${t.titulo}, ${c.anio}`}>{c.anio}</a>
-                  ) : (
-                    <span class="is-pending" title="Próximamente">
-                      {c.anio}
-                    </span>
-                  ),
+          temas.map((t, i) => {
+            const ultimos = ultimosDe(t.slug)
+            return (
+              <article class="topic-card topic-card--tone" style={tono(i)} id={`tema-${t.slug}`}>
+                <span class="topic-number">Tema {i + 1}</span>
+                <h3>{t.titulo}</h3>
+                {textoTema(t) && <p class="topic-text">{textoTema(t)}</p>}
+                {ultimos.length > 0 && (
+                  <>
+                    <p class="topic-recent-title">
+                      {ultimos.length > recientes ? "Últimos exámenes" : "Exámenes"} con este tema
+                    </p>
+                    <ul class="topic-years topic-recent">
+                      {ultimos.slice(0, recientes).map(({ anio, examen }) => (
+                        <li>
+                          <a
+                            href={rutaFiltro(slug, anio, examen, t)}
+                            aria-label={`${t.titulo} en el examen de ${examen.titulo.toLowerCase()} de ${anio}`}
+                          >
+                            {examen.titulo.replace("Reserva ", "Res. ")} {anio}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <p class="topic-count">
+                      Ha salido en {ultimos.length} de {totalPublicados === 1 ? "1 examen" : `los ${totalPublicados} exámenes`}.
+                    </p>
+                  </>
                 )}
-              </div>
-            </article>
-          ))
+              </article>
+            )
+          })
         }
         <a href="#examenes" class="topic-card topic-card--cta" style={ctaSpan}>
           <span class="topic-number">Examen completo</span>

@@ -26,7 +26,8 @@ const examenes = defineCollection({
 // Ejercicios resueltos de un tema: la parte de cada examen que corresponde a ese tema, con
 // las soluciones. Un archivo por examen en
 // src/content/ejercicios/<asignatura>/<tema>/<año>/<convocatoria>.mdx, por ejemplo
-// src/content/ejercicios/ingles/comprension-lectora/2026/junio.mdx → /ingles/temas/comprension-lectora/2026/
+// src/content/ejercicios/ingles/comprension-lectora/2026/junio.mdx. No tienen página propia: los
+// inserta <Resuelto> en el examen completo (/ingles/2026/junio/), que marca su tema para el filtro.
 const ejercicios = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/ejercicios" }),
   schema: z.object({

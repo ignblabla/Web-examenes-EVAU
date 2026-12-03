@@ -2,7 +2,7 @@
 import Icon from "../../components/Icon.astro"
 import { buscarAsignatura, nombreSeo } from "../../data/asignaturas"
 import { calendario, rutaFechas } from "../../data/calendario"
-import { cursos, examenesDe, nombreCompleto, nombreTema, rutaExamen, rutaNombres, rutaTema, rutaTemaGeneral } from "../../data/examenes"
+import { anclaTema, cursos, examenesDe, nombreCompleto, nombreTema, rutaExamen, rutaFiltro, rutaNombres } from "../../data/examenes"
 import { ejercicios } from "../../data/ejercicios"
 import { fechaLarga } from "../../data/fechas"
 import { orientaciones, rutaOrientaciones, type Orientaciones } from "../../data/orientaciones"
@@ -30,7 +30,7 @@ const tema = (temaSlug: string) => {
   return t
 }
 
-// Cada ejemplo, con su enlace al tema en ese año (#convocatoria abre ese examen) y su rótulo.
+// Cada ejemplo, con su enlace al examen con el filtro del tema puesto y su rótulo.
 const bloques = o.bloques.map((b) => ({
   ...b,
   temas: b.temas.map(tema),
@@ -53,7 +53,7 @@ const bloques = o.bloques.map((b) => ({
     // "ejercicio 1 (opción A)", "bloque C, apartado a2": solo la primera letra en minúscula.
     const rotulo = etiquetas.join(" y ")
     return {
-      href: `${rutaTema(slug, tema(e.tema), e.anio)}#${e.convocatoria}`,
+      href: rutaFiltro(slug, e.anio, examen, tema(e.tema)),
       tema: nombreTema(tema(e.tema)),
       texto: `${examen.titulo} de ${e.anio}, ${rotulo.charAt(0).toLowerCase()}${rotulo.slice(1)}`,
     }
@@ -210,7 +210,7 @@ const jsonLd = {
                 {b.nota.tema && (
                   <>
                     {" "}
-                    <a href={rutaTemaGeneral(slug, b.nota.tema)}>Todos los ejercicios de {nombreCompleto(b.nota.tema)}</a>.
+                    <a href={anclaTema(slug, b.nota.tema)}>Dónde ha caído {nombreCompleto(b.nota.tema)}</a>.
                   </>
                 )}
               </p>
@@ -218,11 +218,11 @@ const jsonLd = {
             <div class="orientaciones-enlaces">
               {b.temas.length > 0 && (
                 <p>
-                  <strong>Todos los ejercicios del tema:</strong>{" "}
+                  <strong>Qué suele caer y en qué exámenes:</strong>{" "}
                   {b.temas.map((t, i) => (
                     <>
                       {i > 0 && (i === b.temas.length - 1 ? " y " : ", ")}
-                      <a href={rutaTemaGeneral(slug, t)}>{nombreCompleto(t)}</a>
+                      <a href={anclaTema(slug, t)}>{nombreCompleto(t)}</a>
                     </>
                   ))}
                 </p>

@@ -12,7 +12,6 @@ import {
   rutaAnio,
   rutaCurso,
   rutaExamen,
-  rutaTema,
   tipoLargo,
 } from "../../../data/examenes"
 import { fechaLarga, fechasDe } from "../../../data/fechas"
@@ -52,14 +51,6 @@ const convocatorias: Enlace[] = publicadosCurso
     etiqueta: tipoLargo(e.tipo),
     texto: `${asignatura.nombre}, ${nombreExamen(anio, e)}${resuelto(e.slug) ? " resuelto" : ""}`,
     href: rutaExamen(slug, anio, e),
-  }))
-
-const temas: Enlace[] = asignatura.temas
-  .filter((t) => ejercicios.some((e) => e.data.tema === t.slug))
-  .map((t) => ({
-    etiqueta: t.titulo,
-    texto: `${t.termino ?? t.titulo} de ${asignatura.nombre} ${anio}: los ${convocatorias.length} exámenes`,
-    href: rutaTema(slug, t, anio),
   }))
 
 const otra = otraLengua(asignatura)
@@ -178,7 +169,6 @@ const jsonLd = {
     <div class="container">
       <EnlacesRelacionados id="convocatorias" titulo={`Convocatorias de ${anio}`} enlaces={convocatorias} />
       <ResumenAnio asignatura={slug} anio={anio} />
-      <EnlacesRelacionados id="temas" titulo="Practica por temas" enlaces={temas} />
       <EnlacesRelacionados id="otros-anios" titulo="Otros años" enlaces={otrosAnios} />
 
       <a href={`/${slug}/#examenes`} class="button button--dark exam-back">

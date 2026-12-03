@@ -1,0 +1,14 @@
+---
+// Envuelve el enunciado del examen completo: lo renderiza y marca cada ejercicio con su tema
+// (data-tema y una etiqueta en su rótulo) para el filtro por temas. Ver src/lib/marcar-temas.ts.
+import { marcarTemas } from "../lib/marcar-temas"
+
+interface Props {
+  nombres: Record<string, string>
+  libre?: { slug: string; nombre: string }
+}
+
+const html = await Astro.slots.render("default")
+---
+
+<Fragment set:html={marcarTemas(html, Astro.props)} />

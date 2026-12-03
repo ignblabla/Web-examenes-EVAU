@@ -45,10 +45,15 @@ const listar = (dir) =>
 const relativa = (f) => "/" + path.relative(dist, f).replace(/\\/g, "/")
 const archivos = listar(dist)
 const existentes = new Set(archivos.map(relativa))
-const paginas = archivos.map((f) => ({
+const todas = archivos.map((f) => ({
   ruta: relativa(f).replace(/index\.html$/, ""),
   html: fs.readFileSync(f, "utf8"),
 }))
+// Las redirecciones de astro.config.mjs (antiguas páginas de tema) son páginas con meta refresh:
+// se comprueban aparte (destino que existe, noindex y fuera del sitemap).
+const destinoDe = (html) => html.match(/<meta http-equiv="refresh" content="0;url=([^"]+)"/)?.[1]
+const redirecciones = todas.filter((p) => destinoDe(p.html))
+const paginas = todas.filter((p) => !destinoDe(p.html))
 
 const decodificar = (s) =>
   s
@@ -167,11 +172,20 @@ for (const [title, rutas] of titulos)
   if (rutas.length > 1) problemas.push(`title repetido "${title}": ${rutas.join(", ")}`)
 for (const [, rutas] of descripciones)
   if (rutas.length > 1) problemas.push(`descripción repetida: ${rutas.join(", ")}`)
+for (const { ruta, html } of redirecciones) {
+  const destino = destinoDe(html)
+  if (!existentes.has(`${destino}index.html`)) problemas.push(`${ruta}: redirige a ${destino}, que no existe`)
+  else if (destinoDe(todas.find((p) => p.ruta === destino)?.html ?? "")) problemas.push(`${ruta}: redirige a otra redirección`)
+  if (!html.includes('<meta name="robots" content="noindex">')) problemas.push(`${ruta}: redirección sin noindex`)
+  if (enSitemap.has(ruta)) problemas.push(`${ruta}: redirección en el sitemap`)
+  if (entrantes.has(ruta)) problemas.push(`${ruta}: redirección enlazada desde ${entrantes.get(ruta)} páginas`)
+}
+
 for (const ruta of enSitemap)
   if (ruta !== "/" && !entrantes.get(ruta)) problemas.push(`${ruta}: página huérfana (nadie la enlaza)`)
 
 console.log(
-  `${paginas.length} páginas · ${enSitemap.size} en el sitemap · ${soluciones} soluciones en los exámenes`,
+  `${paginas.length} páginas · ${redirecciones.length} redirecciones · ${enSitemap.size} en el sitemap · ${soluciones} soluciones en los exámenes`,
 )
 if (problemas.length) {
   console.log(`\n${problemas.length} problemas:\n${problemas.join("\n")}`)
