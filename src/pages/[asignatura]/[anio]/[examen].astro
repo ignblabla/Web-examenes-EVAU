@@ -1,6 +1,8 @@
 ---
 import "katex/dist/katex.min.css"
 import { getCollection, render, type CollectionEntry } from "astro:content"
+import { ejerciciosPublicados, estaPublicado, examenesPublicados } from "../../../data/publicacion"
+import { paginaBorrador } from "../../../data/borrador"
 import BotonPdf from "../../../components/BotonPdf.astro"
 import EnlacesRelacionados, { type Enlace } from "../../../components/EnlacesRelacionados.astro"
 import EnunciadoTemas from "../../../components/EnunciadoTemas.astro"
@@ -54,6 +56,11 @@ interface Props {
 }
 
 const { entrada } = Astro.props
+// Borrador (aún no le toca en la cola de publicación): ni contenido ni enlaces, solo una
+// redirección temporal a la asignatura. Ver src/data/borrador.ts.
+if (!estaPublicado(entrada.id)) {
+  return paginaBorrador(entrada.data.asignatura, entrada.id)
+}
 const { anio, convocatoria } = entrada.data
 const asignatura = buscarAsignatura(entrada.data.asignatura)
 const { slug } = asignatura
@@ -66,7 +73,7 @@ const cabecera = cabeceras[entrada.id]
 const nombre = nombreExamen(anio, examen)
 
 // Partes resueltas de este examen (una por tema) y resto de exámenes publicados.
-const ejercicios = (await getCollection("ejercicios")).filter(
+const ejercicios = (await ejerciciosPublicados()).filter(
   (e) =>
     e.data.asignatura === slug && e.data.anio === anio && e.data.convocatoria === convocatoria,
 )
@@ -97,7 +104,7 @@ const libre = conRedacciones
   : undefined
 const botonesFiltro = libre ? [...temasFiltro, libre] : temasFiltro
 const nombresFiltro = Object.fromEntries(temasFiltro.map((t) => [t.slug, t.nombre]))
-const publicados = new Set((await getCollection("examenes")).map((e) => e.id))
+const publicados = new Set((await examenesPublicados()).map((e) => e.id))
 const publicado = (asig: string, a: number, conv: string) => publicados.has(`${asig}/${a}/${conv}`)
 
 // Las mismas fechas que el <lastmod> del sitemap: salen de la ruta de la página.
@@ -282,7 +289,12 @@ const jsonLd = {
       <div class="exam-meta">
         <p class="exam-updated">
           {resuelto && <>Resuelto por <a href={autor.ruta}>{autor.nombre}</a> · </>}
-          Revisado el <time datetime={modificado}>{fechaLarga(modificado)}</time>
+          Publicado el <time datetime={fechaPublicacion}>{fechaLarga(fechaPublicacion)}</time>
+          {modificado.slice(0, 10) > fechaPublicacion.slice(0, 10) && (
+            <>
+              {" · "}Actualizado el <time datetime={modificado}>{fechaLarga(modificado)}</time>
+            </>
+          )}
           {" · "}Enunciado oficial:{" "}
           <a href={fuenteExamenes.url} rel="noopener" target="_blank">{fuenteExamenes.organismo}</a>
         </p>

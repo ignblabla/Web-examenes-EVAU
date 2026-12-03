@@ -1,8 +1,10 @@
 ---
 import { getCollection } from "astro:content"
+import { examenesPublicados, ejerciciosPublicados } from "../../../data/publicacion"
 import EnlacesRelacionados, { type Enlace } from "../../../components/EnlacesRelacionados.astro"
 import Icon from "../../../components/Icon.astro"
 import ResumenAnio from "../../../components/ResumenAnio.astro"
+import UltimosPublicados from "../../../components/UltimosPublicados.astro"
 import { asignaturas, buscarAsignatura, nombreSeo, otraLengua } from "../../../data/asignaturas"
 import {
   cursos,
@@ -34,17 +36,21 @@ const asignatura = buscarAsignatura(slug)
 const curso = cursos.find((c) => c.anio === anio)
 if (!curso) throw new Error(`Curso desconocido: ${anio}`)
 
+// La página existe para cada curso con exámenes, aunque aún no se haya publicado ninguno (cola
+// de publicación): todos los archivos dan la estructura y solo los publicados se enlazan.
 const examenes = await getCollection("examenes")
+const publicados = await examenesPublicados()
 const publicado = (asig: string, a: number, conv: string) =>
-  examenes.some((e) => e.id === `${asig}/${a}/${conv}`)
-const ejercicios = (await getCollection("ejercicios")).filter(
+  publicados.some((e) => e.id === `${asig}/${a}/${conv}`)
+const existe = (asig: string, a: number, conv: string) => examenes.some((e) => e.id === `${asig}/${a}/${conv}`)
+const ejercicios = (await ejerciciosPublicados()).filter(
   (e) => e.data.asignatura === slug && e.data.anio === anio,
 )
 const resuelto = (conv: string) => ejercicios.some((e) => e.data.convocatoria === conv)
 
 const publicadosCurso = examenesDe(curso).filter((e) => publicado(slug, anio, e.slug))
-// Si no hay reservas publicadas (Física de 2021), los textos no las mencionan.
-const conReservas = publicadosCurso.some((e) => e.tipo === "reserva")
+// Si el curso no tiene reservas, los textos no las mencionan.
+const conReservas = examenesDe(curso).some((e) => e.tipo === "reserva" && existe(slug, anio, e.slug))
 
 const convocatorias: Enlace[] = publicadosCurso
   .map((e) => ({
@@ -77,7 +83,7 @@ const conSoluciones = ejercicios.length > 0
 const corto = nombreSeo(asignatura)
 const titulo = `Exámenes ${corto} ${prueba(anio)} Andalucía ${anio}${conSoluciones ? " resueltos" : ""}`
 // La descripción más completa que quepa en 160 caracteres.
-const inicio = `Los ${convocatorias.length} exámenes de ${corto} de Selectividad (${prueba(anio)}) de Andalucía de ${anio}`
+const inicio = `Los exámenes de ${corto} de Selectividad (${prueba(anio)}) de Andalucía de ${anio}`
 const soluciones = conSoluciones ? ", con las soluciones explicadas" : ""
 const descripciones = conReservas
   ? [
@@ -90,8 +96,9 @@ const descripciones = conReservas
     ]
 const descripcion = descripciones.find((d) => d.length <= 160) ?? descripciones.at(-1)!
 const url = new URL(Astro.url.pathname, Astro.site).href
-// La fecha del examen revisado más recientemente; la misma que el <lastmod> del sitemap.
-const { modificado } = fechasDe(rutaAnio(slug, anio))!
+// La fecha del examen publicado o revisado más recientemente; la misma que el <lastmod> del
+// sitemap. Sin exámenes publicados aún, no hay fecha.
+const modificado = fechasDe(rutaAnio(slug, anio))?.modificado
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -104,7 +111,7 @@ const jsonLd = {
       description: descripcion,
       url,
       inLanguage: "es",
-      dateModified: modificado,
+      ...(modificado && { dateModified: modificado }),
       isPartOf: referenciaWeb(Astro.site),
       about: { "@type": "Thing", name: asignatura.nombre },
       mainEntity: {
@@ -159,15 +166,20 @@ const jsonLd = {
         convocatoria ordinaria de junio{conReservas ? ", la extraordinaria de julio y los exámenes de reserva" : " y la extraordinaria de julio"},
         con el enunciado oficial{conSoluciones && " y las soluciones explicadas"}.
       </p>
-      <p class="exam-updated">
-        Actualizado el <time datetime={modificado}>{fechaLarga(modificado)}</time>
-      </p>
+      {
+        modificado && (
+          <p class="exam-updated">
+            Actualizado el <time datetime={modificado}>{fechaLarga(modificado)}</time>
+          </p>
+        )
+      }
     </div>
   </section>
 
   <section class="exam-body">
     <div class="container">
-      <EnlacesRelacionados id="convocatorias" titulo={`Convocatorias de ${anio}`} enlaces={convocatorias} />
+      <UltimosPublicados asignatura={slug} anio={anio} />
+      <EnlacesRelacionados id="convocatorias" titulo={`Convocatorias de ${anio} publicadas`} enlaces={convocatorias} />
       <ResumenAnio asignatura={slug} anio={anio} />
       <EnlacesRelacionados id="otros-anios" titulo="Otros años" enlaces={otrosAnios} />
 

@@ -1,0 +1,122 @@
+# Publica un examen nuevo cada día a las 7:00 (Europe/Madrid): marca el siguiente de la cola
+# (cola-publicacion.json) con scripts/publicacion.mjs, compila, verifica, guarda la cola en main
+# y despliega en GitHub Pages.
+#
+# GitHub Actions usa UTC y no sabe de horarios de verano: se lanza a las 05:00 y a las 06:00 UTC
+# y el script solo publica a partir de las 7:00 de Madrid y una vez al día. En invierno (CET,
+# +01:00) publica la de las 06:00 UTC; en verano (CEST, +02:00, desde el 28 de marzo de 2027) la
+# de las 05:00 UTC, y la otra no hace nada. La de las 08:30 UTC es un reintento por si GitHub se
+# salta o retrasa las anteriores (pasa con los cron): si ya se publicó, tampoco hace nada.
+name: Publicación diaria
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+    - cron: "0 6 * * *"
+    - cron: "30 8 * * *"
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Publicar el siguiente ya, aunque hoy ya se haya publicado otro"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# Nunca dos publicaciones a la vez.
+concurrency:
+  group: publicacion-diaria
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    outputs:
+      publicado: ${{ steps.cola.outputs.publicado }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # Historial completo: fechasDe() (src/data/fechas.ts) lo necesita.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.1
+          cache: npm
+
+      # Decide si toca publicar y marca el examen en la cola. Si no toca (antes de las 7:00, ya
+      # publicado hoy, pausada o cola terminada), el resto de pasos no se ejecuta.
+      - id: cola
+        run: node scripts/publicacion.mjs publicar ${{ inputs.forzar && '--forzar' || '' }}
+
+      - if: steps.cola.outputs.publicado == 'true'
+        run: npm ci
+      # Compila y pasa scripts/verificar-seo.mjs: si algo falla no se guarda ni se despliega nada,
+      # y el examen sigue pendiente para el día siguiente.
+      - if: steps.cola.outputs.publicado == 'true'
+        run: npm run seo
+
+      - if: steps.cola.outputs.publicado == 'true'
+        name: Guardar la cola y el registro en main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cola-publicacion.json publicacion.log
+          git commit -m "Publicación diaria: ${{ steps.cola.outputs.examen }}"
+          # Si mientras tanto alguien ha subido algo a main, se pone encima y se reintenta.
+          for intento in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
+
+      - if: steps.cola.outputs.publicado == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      # Cualquier fallo queda en publicacion.log (en main) con el enlace a la ejecución. La cola
+      # vuelve a como estaba en main: el examen sigue pendiente y mañana se publica solo uno.
+      - name: Anotar el fallo en el registro
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git reset --hard origin/main
+          node scripts/publicacion.mjs fallo "al publicar ${{ steps.cola.outputs.examen || 'el siguiente examen' }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          git add publicacion.log
+          git commit -m "Publicación diaria: fallo"
+          git push origin HEAD:main
+
+  desplegar:
+    needs: publicar
+    if: needs.publicar.outputs.publicado == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # Si falla el despliegue, también se anota (la cola ya dice "publicado": la página saldrá en el
+  # siguiente despliegue).
+  anotar-fallo-despliegue:
+    needs: [publicar, desplegar]
+    if: failure() && needs.desplegar.result == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/publicacion.mjs fallo "al desplegar: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          git add publicacion.log
+          git commit -m "Publicación diaria: fallo al desplegar"
+          git push origin HEAD:main

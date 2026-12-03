@@ -1,5 +1,7 @@
 ---
-import { getCollection } from "astro:content"
+import { ejerciciosPublicados, entradas, examenesPublicados } from "../../data/publicacion"
+import { fechaLarga } from "../../data/fechas"
+import UltimosPublicados from "../../components/UltimosPublicados.astro"
 import Icon from "../../components/Icon.astro"
 import ResumenAsignatura from "../../components/ResumenAsignatura.astro"
 import SubjectSymbol from "../../components/SubjectSymbol.astro"
@@ -45,13 +47,17 @@ const cursosAsignatura = cursos.filter((c) => c.anio >= desde).map((c) => cursoD
 const totalExamenes = cursosAsignatura.reduce((n, c) => n + examenesDe(c).length, 0)
 
 // Solo se enlazan los exámenes que ya están publicados; el resto se muestran sin enlace.
-const publicados = new Set((await getCollection("examenes")).map((e) => e.id))
+const publicados = new Set((await examenesPublicados()).map((e) => e.id))
 const publicado = (anio: number, e: Examen) => publicados.has(`${slug}/${anio}/${e.slug}`)
+// Los que aún no están publicados (cola de publicación) se muestran sin enlace, con su fecha.
+const prevista = (anio: number, e: Examen) =>
+  entradas.find((x) => x.asignatura === slug && x.anio === anio && x.convocatoria === e.slug && x.estado === "pendiente")
+    ?.fechaPrevista
 
 // Cada tema, con los exámenes más recientes en los que ha caído (del más nuevo al más antiguo y
 // en el orden de cada curso: junio, julio y reservas). Enlazan al examen con el filtro del tema
 // puesto (#tema=…). No hay páginas de tema.
-const ejerciciosAsignatura = (await getCollection("ejercicios")).filter((e) => e.data.asignatura === slug)
+const ejerciciosAsignatura = (await ejerciciosPublicados()).filter((e) => e.data.asignatura === slug)
 const recientes = 6
 const ultimosDe = (tema: string) =>
   cursosAsignatura
@@ -244,6 +250,8 @@ const jsonLd = {
         </p>
       </div>
 
+      <UltimosPublicados asignatura={slug} />
+
       <p class="curso-links">
         Todas las asignaturas:
         {cursosAsignatura.map((c) => <a href={rutaCurso(c.anio)}>Selectividad {c.anio}</a>)}
@@ -263,11 +271,7 @@ const jsonLd = {
                 {cursosAsignatura.filter((c) => c[fila.campo].length > 0).map((c) => (
                   <li>
                     <strong>
-                      {examenesDe(c).some((e) => publicado(c.anio, e)) ? (
-                        <a href={rutaAnio(slug, c.anio)}>{c.anio}</a>
-                      ) : (
-                        c.anio
-                      )}
+                      <a href={rutaAnio(slug, c.anio)}>{c.anio}</a>
                     </strong>
                     <div class="exam-links">
                       {c[fila.campo].map((e) => {
@@ -282,7 +286,7 @@ const jsonLd = {
                         ) : (
                           <span
                             class={`exam-link exam-link--${e.tipo} is-pending`}
-                            title="Próximamente"
+                            title={prevista(c.anio, e) ? `Se publica el ${fechaLarga(prevista(c.anio, e)!)}` : "Próximamente"}
                           >
                             {texto}
                           </span>

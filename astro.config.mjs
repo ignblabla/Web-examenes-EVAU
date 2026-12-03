@@ -33,6 +33,14 @@ for (const asignatura of carpetas('src/content/ejercicios')) {
   }
 }
 
+// Exámenes aún sin publicar (cola de publicación diaria, scripts/publicacion.mjs): su ruta solo
+// genera una redirección temporal (src/data/borrador.ts) y no entran en el sitemap.
+const borradores = new Set(
+  JSON.parse(fs.readFileSync('cola-publicacion.json', 'utf8'))
+    .examenes.filter((e) => e.estado === 'pendiente')
+    .map((e) => `/${e.asignatura}/${e.anio}/${e.convocatoria}/`),
+)
+
 // https://astro.build/config
 export default defineConfig({
   // Dominio definitivo de la web: se usa en las URL canónicas y en el sitemap.
@@ -50,7 +58,8 @@ export default defineConfig({
         return (
           !sinSitemap.includes(ruta) &&
           !ocultas.some((o) => ruta.startsWith(o)) &&
-          !(ruta in redirecciones)
+          !(ruta in redirecciones) &&
+          !borradores.has(ruta)
         )
       },
       // Solo loc y lastmod. lastmod es la fecha que se ve en la página (git o anotada a mano);

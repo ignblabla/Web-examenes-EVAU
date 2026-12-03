@@ -14,6 +14,17 @@ Web de exámenes oficiales de Selectividad de Andalucía (PAU, antes PEvAU; tamb
 - **Tras cada cambio:** ejecuta `npm run build` y comprueba que no hay errores. `npm run seo` compila y además pasa `scripts/verificar-seo.mjs` sobre `dist/`.
 - Astro 5 sobre Node 22. Astro 7 no funciona con esta versión de Node.
 
+## Publicación diaria (desde el 4 de diciembre de 2026)
+
+Todos los exámenes están resueltos, pero se publica uno al día a las 7:00 (Europe/Madrid). Por año (2026 → 2021), dentro de cada año por convocatoria (junio, julio, reserva-1…4) y dentro de cada una por asignatura (Matemáticas II, CCSS, Física, Inglés, Francés).
+
+- **`cola-publicacion.json`** es la fuente de verdad: cada examen con `estado` (`pendiente`, `publicado`, `no disponible`), `fechaPrevista` y `fechaPublicacion` (ISO con la hora de Madrid). `"pausada": true` detiene la publicación. Las fechas previstas se recalculan en cada publicación. Los `no disponible` (Física 2026, reservas 2-4) no gastan día.
+- **`scripts/publicacion.mjs`** (`npm run cola -- <orden>`): `lista`, `hoy`, `proximos [n]`, `publicar [--forzar]`, `simular [--dias=3] [--fecha=AAAA-MM-DDTHH:MM]`, `pausar`, `reanudar`, `generar` (no pisa una cola existente). Solo toca la cola y `publicacion.log`. Publica como mucho uno al día y nunca antes de las 7:00. Si un día falla, no recupera los atrasados.
+- **`.github/workflows/publicacion-diaria.yml`**: cron a las 05:00 y 06:00 UTC (una de las dos son las 7:00 en Madrid según el horario de verano) y un reintento a las 08:30 UTC. Publica, ejecuta `npm run seo`, sube la cola y el registro a main con el bot y despliega. Los fallos se anotan en `publicacion.log`. Se puede lanzar a mano desde Actions (con `forzar`). Como el bot hace commits en main a diario, **hay que hacer `git pull` antes de trabajar**.
+- **En el build**, `src/data/publicacion.ts` decide qué está publicado. Las páginas leen los exámenes con `examenesPublicados()` y `ejerciciosPublicados()`, nunca con `getCollection` directamente. La excepción son los `getStaticPaths` y la estructura de las páginas de año, curso, extraordinaria y años anteriores, que existen aunque no haya nada publicado; los exámenes sin publicar salen ahí sin enlace y con su fecha prevista.
+- **Un borrador** genera en su ruta solo una redirección temporal a la asignatura (`src/data/borrador.ts`): meta refresh de 1 s, `noindex` y sin canonical. GitHub Pages no admite 302 de servidor. No entra en el sitemap (`astro.config.mjs`) y `verificar-seo.mjs` falla si alguna página lo enlaza.
+- **Fechas**: el examen muestra "Publicado el…", con `datePublished` igual a la fecha de la cola. `dateModified` y `<lastmod>` toman la publicación o el último commit si es posterior (`fechasDe()` en `src/data/fechas.ts`). "Últimos exámenes publicados" (`src/components/UltimosPublicados.astro`) aparece en la portada, la asignatura, el año y el curso.
+
 ## Cómo se generan las páginas
 
 Las páginas se generan de forma estática con Astro, MDX y KaTeX. Los datos están en `src/data/` y el contenido en dos colecciones (`src/content.config.ts`):
@@ -57,7 +68,7 @@ Las páginas se generan de forma estática con Astro, MDX y KaTeX. Los datos est
 
 - Los nodos compartidos (`editor`, `persona`, `migas`) y los datos del sitio están en `src/data/sitio.ts`.
 - Las páginas legales usan `src/layouts/Legal.astro`. `/sobre-el-autor/` y `/contacto/` definen su SEO en su propio archivo.
-- `datePublished` y `dateModified` salen del historial de git de los MDX con `fechasDe(ruta)` en `src/data/fechas.ts`. El `<lastmod>` del sitemap usa la misma función, así que no se pueden desincronizar.
+- `datePublished` sale de la cola de publicación y `dateModified`, de la cola o del historial de git de los MDX, con `fechasDe(ruta)` en `src/data/fechas.ts`. El `<lastmod>` del sitemap usa la misma función, así que no se pueden desincronizar.
 - Las imágenes para compartir son `public/og/<asignatura>.png` y se generan con `scripts/generar-imagenes.mjs`.
 
 ## Sitemap y rastreo

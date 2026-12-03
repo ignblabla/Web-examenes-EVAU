@@ -1,0 +1,1629 @@
+{
+  "descripcion": "Cola de publicación diaria: un examen cada día a las 7:00 (Europe/Madrid). La genera y la actualiza scripts/publicacion.mjs; el build solo publica las entradas con estado \"publicado\".",
+  "zona": "Europe/Madrid",
+  "hora": "07:00",
+  "inicio": "2026-12-04",
+  "pausada": false,
+  "examenes": [
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2026,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-ii/2026/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-04",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2026,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2026/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-05",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2026,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/fisica/2026/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-06",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2026,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/ingles/2026/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-07",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2026,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/frances/2026/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-08",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2026,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-ii/2026/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-09",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2026,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2026/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-10",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2026,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/fisica/2026/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-11",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2026,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/ingles/2026/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-12",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2026,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/frances/2026/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-13",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2026,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-ii/2026/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-14",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2026,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2026/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-15",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2026,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/fisica/2026/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-16",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2026,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/ingles/2026/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-17",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2026,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/frances/2026/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-18",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2026,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-ii/2026/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-19",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2026,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2026/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-20",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2026,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/fisica/2026/reserva-2.mdx",
+      "estado": "no disponible",
+      "fechaPrevista": "",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2026,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/ingles/2026/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-21",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2026,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/frances/2026/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-22",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2026,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-ii/2026/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-23",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2026,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2026/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-24",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2026,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/fisica/2026/reserva-3.mdx",
+      "estado": "no disponible",
+      "fechaPrevista": "",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2026,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/ingles/2026/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-25",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2026,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/frances/2026/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-26",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2026,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-ii/2026/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-27",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2026,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2026/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-28",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2026,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/fisica/2026/reserva-4.mdx",
+      "estado": "no disponible",
+      "fechaPrevista": "",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2026,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/ingles/2026/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-29",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2026,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/frances/2026/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-30",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2025,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-ii/2025/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2026-12-31",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2025,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2025/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-01",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2025,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/fisica/2025/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-02",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2025,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/ingles/2025/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-03",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2025,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/frances/2025/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-04",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2025,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-ii/2025/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-05",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2025,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2025/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-06",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2025,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/fisica/2025/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-07",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2025,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/ingles/2025/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-08",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2025,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/frances/2025/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-09",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2025,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-ii/2025/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-10",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2025,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2025/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-11",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2025,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/fisica/2025/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-12",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2025,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/ingles/2025/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-13",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2025,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/frances/2025/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-14",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2025,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-ii/2025/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-15",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2025,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2025/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-16",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2025,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/fisica/2025/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-17",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2025,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/ingles/2025/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-18",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2025,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/frances/2025/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-19",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2025,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-ii/2025/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-20",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2025,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2025/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-21",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2025,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/fisica/2025/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-22",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2025,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/ingles/2025/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-23",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2025,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/frances/2025/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-24",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2025,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-ii/2025/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-25",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2025,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2025/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-26",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2025,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/fisica/2025/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-27",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2025,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/ingles/2025/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-28",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2025,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/frances/2025/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-29",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2024,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-ii/2024/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-30",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2024,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2024/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-01-31",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2024,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/fisica/2024/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-01",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2024,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/ingles/2024/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-02",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2024,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/frances/2024/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-03",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2024,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-ii/2024/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-04",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2024,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2024/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-05",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2024,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/fisica/2024/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-06",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2024,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/ingles/2024/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-07",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2024,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/frances/2024/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-08",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2024,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-ii/2024/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-09",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2024,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2024/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-10",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2024,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/fisica/2024/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-11",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2024,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/ingles/2024/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-12",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2024,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/frances/2024/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-13",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2024,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-ii/2024/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-14",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2024,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2024/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-15",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2024,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/fisica/2024/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-16",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2024,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/ingles/2024/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-17",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2024,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/frances/2024/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-18",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2024,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-ii/2024/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-19",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2024,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2024/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-20",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2024,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/fisica/2024/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-21",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2024,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/ingles/2024/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-22",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2024,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/frances/2024/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-23",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2024,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-ii/2024/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-24",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2024,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2024/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-25",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2024,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/fisica/2024/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-26",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2024,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/ingles/2024/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-27",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2024,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/frances/2024/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-02-28",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2023,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-ii/2023/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-01",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2023,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2023/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-02",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2023,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/fisica/2023/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-03",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2023,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/ingles/2023/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-04",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2023,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/frances/2023/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-05",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2023,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-ii/2023/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-06",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2023,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2023/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-07",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2023,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/fisica/2023/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-08",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2023,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/ingles/2023/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-09",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2023,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/frances/2023/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-10",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2023,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-ii/2023/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-11",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2023,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2023/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-12",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2023,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/fisica/2023/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-13",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2023,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/ingles/2023/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-14",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2023,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/frances/2023/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-15",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2023,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-ii/2023/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-16",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2023,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2023/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-17",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2023,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/fisica/2023/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-18",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2023,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/ingles/2023/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-19",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2023,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/frances/2023/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-20",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2023,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-ii/2023/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-21",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2023,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2023/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-22",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2023,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/fisica/2023/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-23",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2023,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/ingles/2023/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-24",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2023,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/frances/2023/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-25",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2023,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-ii/2023/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-26",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2023,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2023/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-27",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2023,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/fisica/2023/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-28",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2023,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/ingles/2023/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-29",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2023,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/frances/2023/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-30",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2022,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-ii/2022/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-03-31",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2022,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2022/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-01",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2022,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/fisica/2022/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-02",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2022,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/ingles/2022/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-03",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2022,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/frances/2022/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-04",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2022,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-ii/2022/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-05",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2022,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2022/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-06",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2022,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/fisica/2022/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-07",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2022,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/ingles/2022/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-08",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2022,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/frances/2022/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-09",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2022,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-ii/2022/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-10",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2022,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2022/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-11",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2022,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/fisica/2022/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-12",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2022,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/ingles/2022/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-13",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2022,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/frances/2022/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-14",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2022,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-ii/2022/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-15",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2022,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2022/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-16",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2022,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/fisica/2022/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-17",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2022,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/ingles/2022/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-18",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2022,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/frances/2022/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-19",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2022,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-ii/2022/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-20",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2022,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2022/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-21",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2022,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/fisica/2022/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-22",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2022,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/ingles/2022/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-23",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2022,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/frances/2022/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-24",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2022,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-ii/2022/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-25",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2022,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2022/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-26",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2022,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/fisica/2022/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-27",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2022,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/ingles/2022/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-28",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2022,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/frances/2022/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-29",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2021,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-ii/2021/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-04-30",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2021,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2021/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-01",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2021,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/fisica/2021/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-02",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2021,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/ingles/2021/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-03",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2021,
+      "convocatoria": "junio",
+      "archivo": "src/content/examenes/frances/2021/junio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-04",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2021,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-ii/2021/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-05",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2021,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2021/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-06",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2021,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/fisica/2021/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-07",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2021,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/ingles/2021/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-08",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2021,
+      "convocatoria": "julio",
+      "archivo": "src/content/examenes/frances/2021/julio.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-09",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2021,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-ii/2021/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-10",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2021,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2021/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-11",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2021,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/fisica/2021/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-12",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2021,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/ingles/2021/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-13",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2021,
+      "convocatoria": "reserva-1",
+      "archivo": "src/content/examenes/frances/2021/reserva-1.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-14",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2021,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-ii/2021/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-15",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2021,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2021/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-16",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2021,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/fisica/2021/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-17",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2021,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/ingles/2021/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-18",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2021,
+      "convocatoria": "reserva-2",
+      "archivo": "src/content/examenes/frances/2021/reserva-2.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-19",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2021,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-ii/2021/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-20",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2021,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2021/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-21",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2021,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/fisica/2021/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-22",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2021,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/ingles/2021/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-23",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2021,
+      "convocatoria": "reserva-3",
+      "archivo": "src/content/examenes/frances/2021/reserva-3.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-24",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-ii",
+      "anio": 2021,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-ii/2021/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-25",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "matematicas-aplicadas",
+      "anio": 2021,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/matematicas-aplicadas/2021/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-26",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "fisica",
+      "anio": 2021,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/fisica/2021/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-27",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "ingles",
+      "anio": 2021,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/ingles/2021/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-28",
+      "fechaPublicacion": ""
+    },
+    {
+      "asignatura": "frances",
+      "anio": 2021,
+      "convocatoria": "reserva-4",
+      "archivo": "src/content/examenes/frances/2021/reserva-4.mdx",
+      "estado": "pendiente",
+      "fechaPrevista": "2027-05-29",
+      "fechaPublicacion": ""
+    }
+  ]
+}

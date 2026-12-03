@@ -2,7 +2,7 @@
 // Texto propio de la página de una asignatura: cómo ha cambiado el examen desde 2021 y, en
 // Inglés y Francés, qué piden los temas de la redacción, qué asuntos se repiten y la lista
 // de todos ellos. Los recuentos se calculan a partir de los enunciados en cada build.
-import { getCollection } from "astro:content"
+import { examenesPublicados } from "../data/publicacion"
 import type { Asignatura } from "../data/asignaturas"
 import { cursos, examenesDe, rutaAnio, rutaExamen } from "../data/examenes"
 import { formatosDe } from "../data/formatos"
@@ -18,7 +18,7 @@ const formatos = formatosDe(slug)
 const idioma = slug === "ingles" || slug === "frances"
 
 // Temas de la redacción de cada examen publicado, del curso más reciente al más antiguo.
-const examenes = await getCollection("examenes")
+const examenes = await examenesPublicados()
 const porAnio = idioma
   ? cursos
       .map((c) => ({

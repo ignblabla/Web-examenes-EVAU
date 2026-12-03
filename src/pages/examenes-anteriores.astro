@@ -8,6 +8,8 @@ import Base from "../layouts/Base.astro"
 
 // Cursos anteriores al último con exámenes, agrupados por el nombre de la prueba:
 // PAU (2025) y PEvAU (2021-2024).
+// Solo enlaza páginas de año, que existen aunque sus exámenes aún no estén publicados (cola de
+// publicación): cuentan todos los archivos.
 const examenes = await getCollection("examenes")
 const conExamenes = cursos.filter((c) => examenes.some((e) => e.data.anio === c.anio))
 const ultimo = conExamenes[0]

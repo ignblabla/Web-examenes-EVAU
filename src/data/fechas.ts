@@ -3,9 +3,10 @@ import fs from "node:fs"
 import { calendario, rutaFechas } from "./calendario"
 import { fechasNombres, rutaNombres } from "./examenes"
 import { orientaciones, rutaOrientaciones } from "./orientaciones"
+import cola from "../../cola-publicacion.json"
 
-// Fechas de publicación y de última modificación de cada página, sacadas del historial de git
-// de los archivos que la forman. La página (article:modified_time, "Revisado el…") y el
+// Fechas de publicación y de última modificación de cada página: la publicación de cada examen
+// sale de cola-publicacion.json y las modificaciones, del historial de git de sus archivos. La página (article:modified_time, "Revisado el…") y el
 // sitemap (<lastmod>) las piden con fechasDe(ruta), así que siempre coinciden.
 
 // Primer y último commit de cada archivo de contenido, con un solo git log para todo el build
@@ -55,43 +56,65 @@ const mdx = (carpeta: string) =>
         .map((f) => `${carpeta}/${f.replace(/\\/g, "/")}`)
     : []
 
-// Archivos de contenido que forman la página de una ruta, o undefined si la página no sale
-// de la colección (portada, asignatura, año, páginas legales…).
-// - Examen (/fisica/2026/junio/): el examen y sus partes resueltas en cada tema, incluidos
-//   los tramos de un tema partido (junio-2.mdx).
-// - Año de una asignatura (/fisica/2026/) y curso (/examenes-2026/): todos los archivos de los
-//   exámenes de ese año; su fecha es la del examen revisado más recientemente.
-function archivosDe(ruta: string) {
-  const [asignatura, segunda, tercera, cuarta] = ruta.split("/").filter(Boolean)
-  const curso = asignatura?.match(/^examenes-(\d{4})$/)?.[1]
-  if (curso && !segunda) {
-    const delAnio = (f: string) => f.includes(`/${curso}/`)
-    return [...mdx("src/content/examenes"), ...mdx("src/content/ejercicios")].filter(delAnio)
-  }
-  if (/^\d{4}$/.test(segunda ?? "") && !tercera) {
-    const delAnio = (f: string) => f.includes(`/${segunda}/`)
-    return [...mdx(`src/content/examenes/${asignatura}`), ...mdx(`src/content/ejercicios/${asignatura}`)].filter(delAnio)
-  }
-  if (/^\d{4}$/.test(segunda ?? "") && tercera && !cuarta) {
-    const parte = new RegExp(`/${segunda}/${tercera}(-\\d+)?\\.mdx$`)
-    return [
-      `src/content/examenes/${asignatura}/${segunda}/${tercera}.mdx`,
-      ...mdx(`src/content/ejercicios/${asignatura}`).filter((f) => parte.test(f)),
-    ]
-  }
-  return undefined
+// Archivos de contenido de un examen: el examen y sus partes resueltas en cada tema, incluidos
+// los tramos de un tema partido (junio-2.mdx).
+function archivosExamen(asignatura: string, anio: string, convocatoria: string) {
+  const parte = new RegExp(`/${anio}/${convocatoria}(-\\d+)?\\.mdx$`)
+  return [
+    `src/content/examenes/${asignatura}/${anio}/${convocatoria}.mdx`,
+    ...mdx(`src/content/ejercicios/${asignatura}`).filter((f) => parte.test(f)),
+  ]
 }
 
-// Fechas de una página a partir de su ruta. Sin historial (contenido aún sin commit o copia
-// sin .git), la de hoy.
+// Fecha y hora de publicación de cada examen publicado (cola-publicacion.json).
+const publicacion = new Map(
+  cola.examenes
+    .filter((e) => e.estado === "publicado")
+    .map((e) => [`${e.asignatura}/${e.anio}/${e.convocatoria}`, e.fechaPublicacion]),
+)
+
+// Un examen publicado: datePublished es el día en que se publicó (ISO con la hora de Madrid) y
+// dateModified, esa misma fecha o la del último commit de sus archivos si es posterior.
+function fechasExamen(asignatura: string, anio: string, convocatoria: string) {
+  const publicado = publicacion.get(`${asignatura}/${anio}/${convocatoria}`)
+  if (!publicado) return undefined
+  const ultima = archivosExamen(asignatura, anio, convocatoria)
+    .map(historialDe)
+    .filter((h) => h !== undefined)
+    .map((h) => h.ultima)
+    .sort()
+    .at(-1)
+  return { publicado, modificado: ultima && ultima > publicado.slice(0, 10) ? ultima : publicado }
+}
+
+// Fechas de una página a partir de su ruta, o undefined si la página no las tiene:
+// - Examen (/fisica/2026/junio/): las de fechasExamen(); undefined si es un borrador.
+// - Año de una asignatura (/fisica/2026/) y curso (/examenes-2026/): la publicación más antigua
+//   y la modificación más reciente de sus exámenes publicados; undefined si aún no hay ninguno.
 export function fechasDe(ruta: string) {
-  const archivos = archivosDe(ruta)
-  if (!archivos) return undefined
-  const conHistorial = archivos.map(historialDe).filter((h) => h !== undefined)
-  const hoy = new Date().toISOString().slice(0, 10)
+  const [asignatura, segunda, tercera, cuarta] = ruta.split("/").filter(Boolean)
+  const curso = asignatura?.match(/^examenes-(\d{4})$/)?.[1]
+  let examenes: { publicado: string; modificado: string }[] = []
+  if (curso && !segunda) {
+    examenes = [...publicacion.keys()]
+      .map((id) => id.split("/"))
+      .filter(([, anio]) => anio === curso)
+      .map(([a, anio, c]) => fechasExamen(a, anio, c)!)
+  } else if (/^\d{4}$/.test(segunda ?? "") && !tercera) {
+    examenes = [...publicacion.keys()]
+      .map((id) => id.split("/"))
+      .filter(([a, anio]) => a === asignatura && anio === segunda)
+      .map(([a, anio, c]) => fechasExamen(a, anio, c)!)
+  } else if (/^\d{4}$/.test(segunda ?? "") && tercera && !cuarta) {
+    return fechasExamen(asignatura, segunda, tercera)
+  } else {
+    return undefined
+  }
+  if (examenes.length === 0) return undefined
+  const dia = (f: string) => f.slice(0, 10)
   return {
-    publicado: conHistorial.map((h) => h.primera).sort()[0] ?? hoy,
-    modificado: conHistorial.map((h) => h.ultima).sort().at(-1) ?? hoy,
+    publicado: examenes.map((e) => e.publicado).sort((x, y) => dia(x).localeCompare(dia(y)))[0],
+    modificado: examenes.map((e) => e.modificado).sort((x, y) => dia(x).localeCompare(dia(y))).at(-1)!,
   }
 }
 
@@ -110,7 +133,7 @@ export function fechaSitemap(ruta: string) {
 }
 
 export function fechaLarga(fecha: string) {
-  return new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-ES", {
+  return new Date(`${fecha.slice(0, 10)}T12:00:00Z`).toLocaleDateString("es-ES", {
     day: "numeric",
     month: "long",
     year: "numeric",

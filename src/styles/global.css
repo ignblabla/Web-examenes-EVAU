@@ -4028,6 +4028,32 @@ footer {
   color: var(--ink-soft);
 }
 
+/* Examen aún no publicado: su fecha prevista, sin enlace. */
+.tabla-pendiente {
+  color: var(--ink-soft);
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+/* Aviso de la publicación diaria, encima de "Últimos exámenes publicados". */
+/* En la portada, la lista ocupa todo el ancho: el aviso también. */
+.latest .ultimos-publicados {
+  max-width: none;
+  margin-top: 0;
+}
+
+.ultimos-publicados + .related {
+  margin-top: 18px;
+  margin-bottom: 48px;
+}
+
+.ultimos-aviso {
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--teal);
+  background: #eef4f1;
+}
+
 /* Lista de cursos en la página de años anteriores. */
 .curso-anios {
   display: grid;

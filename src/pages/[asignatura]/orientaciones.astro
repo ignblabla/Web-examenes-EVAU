@@ -5,6 +5,7 @@ import { calendario, rutaFechas } from "../../data/calendario"
 import { anclaTema, cursos, examenesDe, nombreCompleto, nombreTema, rutaExamen, rutaFiltro, rutaNombres } from "../../data/examenes"
 import { ejercicios } from "../../data/ejercicios"
 import { fechaLarga } from "../../data/fechas"
+import { entradas, estaPublicado } from "../../data/publicacion"
 import { orientaciones, rutaOrientaciones, type Orientaciones } from "../../data/orientaciones"
 import { editor, migas, persona, referenciaAutor, referenciaEditor } from "../../data/sitio"
 import Base from "../../layouts/Base.astro"
@@ -42,10 +43,14 @@ const bloques = o.bloques.map((b) => ({
     const curso = cursos.find((c) => c.anio === e.anio)
     const examen = curso && examenesDe(curso).find((x) => x.slug === e.convocatoria)
     if (!examen) throw new Error(`Orientaciones: examen desconocido ${slug}/${e.anio}/${e.convocatoria}`)
+    // Los exámenes aún sin publicar (cola de publicación) no se enlazan: salen con su fecha.
+    const id = `${slug}/${e.anio}/${e.convocatoria}`
+    const publicado = estaPublicado(id)
+    const prevista = entradas.find((x) => `${x.asignatura}/${x.anio}/${x.convocatoria}` === id)?.fechaPrevista
     // Sin tema, el examen completo. Es el caso del Writing (Inglés) y la expression écrite
     // (Francés): cuando tengan sus páginas propias (fase 7), estos enlaces deben ir ahí.
     if (!e.tema) {
-      return { href: rutaExamen(slug, e.anio, examen), tema: "", texto: `${examen.titulo} de ${e.anio}, examen completo` }
+      return { href: rutaExamen(slug, e.anio, examen), publicado, prevista, tema: "", texto: `${examen.titulo} de ${e.anio}, examen completo` }
     }
     const clave = `${slug}/${e.tema}/${e.anio}/${e.convocatoria}`
     const etiquetas = ejercicios[clave]
@@ -54,6 +59,8 @@ const bloques = o.bloques.map((b) => ({
     const rotulo = etiquetas.join(" y ")
     return {
       href: rutaFiltro(slug, e.anio, examen, tema(e.tema)),
+      publicado,
+      prevista,
       tema: nombreTema(tema(e.tema)),
       texto: `${examen.titulo} de ${e.anio}, ${rotulo.charAt(0).toLowerCase()}${rotulo.slice(1)}`,
     }
@@ -233,7 +240,14 @@ const jsonLd = {
               <ul>
                 {b.ejemplos.map((e) => (
                   <li>
-                    <a href={e.href}>{e.texto}</a>
+                    {e.publicado ? (
+                      <a href={e.href}>{e.texto}</a>
+                    ) : (
+                      <>
+                        {e.texto}
+                        {e.prevista && <span class="orientaciones-pendiente"> (se publica el {fechaLarga(e.prevista)})</span>}
+                      </>
+                    )}
                     {e.tema && ` (${e.tema})`}
                   </li>
                 ))}

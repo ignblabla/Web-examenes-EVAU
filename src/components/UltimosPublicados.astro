@@ -1,0 +1,41 @@
+---
+// "Últimos exámenes publicados": los 5 más recientes de la cola de publicación, con su fecha.
+// En la portada, de todas las asignaturas; en una asignatura, en un año o en un curso, solo los
+// suyos. Si aún no hay ninguno, dice cuándo sale el primero.
+import { buscarAsignatura } from "../data/asignaturas"
+import { nombreExamen, rutaExamen } from "../data/examenes"
+import { fechaLarga } from "../data/fechas"
+import { horaPublicacion, proximaFecha, ultimosPublicados } from "../data/publicacion"
+import EnlacesRelacionados from "./EnlacesRelacionados.astro"
+
+interface Props {
+  asignatura?: string
+  anio?: number
+  id?: string
+}
+
+const { asignatura, anio, id = "ultimos-publicados" } = Astro.props
+const ultimos = ultimosPublicados({ asignatura, anio })
+const proxima = proximaFecha({ asignatura, anio })
+const enlaces = ultimos.map((e) => ({
+  etiqueta: `Publicado el ${fechaLarga(e.fechaPublicacion)}`,
+  texto: `${buscarAsignatura(e.asignatura).nombre}, ${nombreExamen(e.anio, e.examen)}`,
+  href: rutaExamen(e.asignatura, e.anio, e.examen),
+}))
+---
+
+<section class="year-notes ultimos-publicados" aria-labelledby={`${id}-aviso`}>
+  <p class="ultimos-aviso" id={`${id}-aviso`}>
+    <strong>Nuevo examen resuelto cada día a las {horaPublicacion}.</strong>{" "}
+    {
+      ultimos.length === 0
+        ? proxima
+          ? `Todavía no hay ningún examen publicado aquí: el primero sale el ${fechaLarga(proxima)}.`
+          : ""
+        : proxima
+          ? `El siguiente de esta sección sale el ${fechaLarga(proxima)}.`
+          : "Ya están publicados todos."
+    }
+  </p>
+</section>
+<EnlacesRelacionados id={id} titulo="Últimos exámenes publicados" enlaces={enlaces} />

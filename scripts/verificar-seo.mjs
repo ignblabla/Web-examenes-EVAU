@@ -49,9 +49,11 @@ const todas = archivos.map((f) => ({
   ruta: relativa(f).replace(/index\.html$/, ""),
   html: fs.readFileSync(f, "utf8"),
 }))
-// Las redirecciones de astro.config.mjs (antiguas páginas de tema) son páginas con meta refresh:
-// se comprueban aparte (destino que existe, noindex y fuera del sitemap).
-const destinoDe = (html) => html.match(/<meta http-equiv="refresh" content="0;url=([^"]+)"/)?.[1]
+// Las redirecciones son páginas con meta refresh: las de astro.config.mjs (antiguas páginas de
+// tema, inmediatas) y las de los exámenes aún sin publicar (src/data/borrador.ts, con 1 segundo
+// de espera, temporales). Se comprueban aparte: destino que existe, noindex, fuera del sitemap y
+// sin ningún enlace que llegue a ellas.
+const destinoDe = (html) => html.match(/<meta http-equiv="refresh" content="\d+;url=([^"]+)"/)?.[1]
 const redirecciones = todas.filter((p) => destinoDe(p.html))
 const paginas = todas.filter((p) => !destinoDe(p.html))
 
@@ -176,7 +178,7 @@ for (const { ruta, html } of redirecciones) {
   const destino = destinoDe(html)
   if (!existentes.has(`${destino}index.html`)) problemas.push(`${ruta}: redirige a ${destino}, que no existe`)
   else if (destinoDe(todas.find((p) => p.ruta === destino)?.html ?? "")) problemas.push(`${ruta}: redirige a otra redirección`)
-  if (!html.includes('<meta name="robots" content="noindex">')) problemas.push(`${ruta}: redirección sin noindex`)
+  if (!/<meta name="robots" content="noindex[^"]*">/.test(html)) problemas.push(`${ruta}: redirección sin noindex`)
   if (enSitemap.has(ruta)) problemas.push(`${ruta}: redirección en el sitemap`)
   if (entrantes.has(ruta)) problemas.push(`${ruta}: redirección enlazada desde ${entrantes.get(ruta)} páginas`)
 }

@@ -1,11 +1,14 @@
 ---
 // Tabla de exámenes: una fila por asignatura y una columna por convocatoria (o por año).
-// Las celdas sin examen (las reservas 2 a 4 de Física de 2026) muestran "—", sin enlace.
+// Las celdas sin examen (las reservas 2 a 4 de Física de 2026) muestran "—", sin enlace; las de
+// un examen aún no publicado, "Pronto" con su fecha prevista, también sin enlace.
 export interface Celda {
   texto: string
   // Nombre completo para lectores de pantalla y la ayuda emergente ("Física, junio de 2026").
   nombre: string
   href?: string
+  // Existe pero aún no está publicado (cola de publicación): fecha prevista, AAAA-MM-DD.
+  pendiente?: string
 }
 
 export interface Fila {
@@ -24,6 +27,8 @@ interface Props {
 }
 
 const { descripcion, primera, columnas, filas } = Astro.props
+const corta = (fecha: string) =>
+  new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-ES", { day: "numeric", month: "short", timeZone: "UTC" })
 ---
 
 <div class="tabla-convocatorias">
@@ -46,6 +51,11 @@ const { descripcion, primera, columnas, filas } = Astro.props
                   <a href={celda.href} aria-label={celda.nombre} title={celda.nombre}>
                     {celda.texto}
                   </a>
+                ) : celda.pendiente ? (
+                  <span class="tabla-pendiente" title={`${celda.nombre}: se publica el ${corta(celda.pendiente)}`}>
+                    {corta(celda.pendiente)}
+                    <span class="sr-only">: {celda.nombre}, aún no publicado</span>
+                  </span>
                 ) : (
                   <span class="tabla-vacia" title={`${celda.nombre}: no existe`}>
                     <span aria-hidden="true">—</span>

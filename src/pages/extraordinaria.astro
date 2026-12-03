@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content"
+import { entradas, examenesPublicados } from "../data/publicacion"
 import EnlacesRelacionados, { type Enlace } from "../components/EnlacesRelacionados.astro"
 import TablaConvocatorias, { type Fila } from "../components/TablaConvocatorias.astro"
 import { asignaturas } from "../data/asignaturas"
@@ -10,10 +11,17 @@ import Base from "../layouts/Base.astro"
 
 // Todos los exámenes de julio (convocatoria extraordinaria): una fila por asignatura y una
 // columna por año, del más reciente al más antiguo.
+// Todos los archivos dan la estructura de la tabla; solo los exámenes publicados se enlazan y
+// los demás (cola de publicación) salen con su fecha prevista.
 const examenes = await getCollection("examenes")
-const publicado = (asig: string, anio: number) => examenes.some((e) => e.id === `${asig}/${anio}/julio`)
+const publicados = await examenesPublicados()
+const existe = (asig: string, anio: number) => examenes.some((e) => e.id === `${asig}/${anio}/julio`)
+const publicado = (asig: string, anio: number) => publicados.some((e) => e.id === `${asig}/${anio}/julio`)
+const prevista = (asig: string, anio: number) =>
+  entradas.find((e) => e.asignatura === asig && e.anio === anio && e.convocatoria === "julio" && e.estado === "pendiente")
+    ?.fechaPrevista
 const anios = cursos.filter((c) => examenes.some((e) => e.data.anio === c.anio))
-const publicadas = asignaturas.filter((a) => a.indexable && anios.some((c) => publicado(a.slug, c.anio)))
+const publicadas = asignaturas.filter((a) => a.indexable && anios.some((c) => existe(a.slug, c.anio)))
 const primero = anios.at(-1)!.anio
 const ultimo = anios[0].anio
 
@@ -26,6 +34,7 @@ const filas: Fila[] = publicadas.map((a) => ({
       texto: `Julio ${c.anio}`,
       nombre: `${a.nombre}, ${nombreExamen(c.anio, julio)}`,
       href: publicado(a.slug, c.anio) ? rutaExamen(a.slug, c.anio, julio) : undefined,
+      pendiente: publicado(a.slug, c.anio) ? undefined : prevista(a.slug, c.anio),
     }
   }),
 }))

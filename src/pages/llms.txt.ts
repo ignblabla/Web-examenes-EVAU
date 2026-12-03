@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
+import { ultimosPublicados } from "../data/publicacion"
 import { asignaturas } from "../data/asignaturas"
 import { calendario, rutaFechas } from "../data/calendario"
 import {
@@ -18,8 +19,10 @@ import { autor, contacto, sitio } from "../data/sitio"
 // que al añadir exámenes, temas u orientaciones se actualiza solo.
 export const GET: APIRoute = async ({ site }) => {
   const url = (ruta: string) => new URL(ruta, site).href
+  // Años y temas: la estructura de la web, que no depende de qué exámenes estén ya publicados.
   const examenes = await getCollection("examenes")
   const ejercicios = await getCollection("ejercicios")
+  const ultimos = ultimosPublicados({}, 10)
   const publicadas = asignaturas.filter((a) => a.indexable)
 
   const aniosDe = (slug?: string) =>
@@ -40,8 +43,12 @@ export const GET: APIRoute = async ({ site }) => {
     "",
     `Los enunciados son los oficiales de cada convocatoria. Las soluciones y las explicaciones son propias, de ${autor.nombre} (${url(autor.ruta)}), y siguen los criterios oficiales de corrección cuando están publicados. La web no está vinculada a las universidades andaluzas ni a la Junta de Andalucía. Es gratuita y no pide registro.`,
     "",
-    "Cada examen está en /<asignatura>/<año>/<junio|julio|reserva-1…reserva-4>/, por ejemplo " +
-      `${url(`/${publicadas[0].slug}/${anios.at(-1)}/junio/`)}`,
+    "Cada examen está en /<asignatura>/<año>/<junio|julio|reserva-1…reserva-4>/.",
+    "",
+    "Los exámenes se publican de uno en uno: un examen resuelto nuevo cada día a las 7:00 (hora de Madrid).",
+    ...(ultimos.length
+      ? ["", "## Últimos exámenes publicados", "", ...ultimos.map((e) => `- [${asignaturas.find((a) => a.slug === e.asignatura)?.nombre}, ${e.examen.titulo.toLowerCase()} de ${e.anio}](${url(`/${e.asignatura}/${e.anio}/${e.convocatoria}/`)}): publicado el ${e.fechaPublicacion.slice(0, 10)}`)]
+      : []),
     "",
     "## Asignaturas",
     "",

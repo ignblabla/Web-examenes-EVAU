@@ -2,7 +2,7 @@
 // Resumen de un curso en la página de año de una asignatura (/<asignatura>/<año>/):
 // cómo era el examen y, en Matemáticas y Física, en qué ejercicio cayó cada tema; en los
 // idiomas, los textos de la comprensión lectora. Todo sale de los datos y de los enunciados.
-import { getCollection } from "astro:content"
+import { ejerciciosPublicados } from "../data/publicacion"
 import { buscarAsignatura } from "../data/asignaturas"
 import { cursos, examenesDe, rotuloEnFrase, rutaFiltro, titulosTextos } from "../data/examenes"
 import { ejercicios as rotulos } from "../data/ejercicios"
@@ -18,7 +18,7 @@ const asignatura = buscarAsignatura(slug)
 const curso = cursos.find((c) => c.anio === anio)!
 const formato = formatoDe(slug, anio)
 
-const archivos = (await getCollection("ejercicios")).filter(
+const archivos = (await ejerciciosPublicados()).filter(
   (e) => e.data.asignatura === slug && e.data.anio === anio,
 )
 const examenes = examenesDe(curso).filter((ex) => archivos.some((a) => a.data.convocatoria === ex.slug))

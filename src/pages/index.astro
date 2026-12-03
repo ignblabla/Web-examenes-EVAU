@@ -2,13 +2,13 @@
 import { Image } from "astro:assets"
 import { getCollection } from "astro:content"
 import portada from "../assets/examen-selectividad-andalucia.png"
-import EnlacesRelacionados, { type Enlace, type GrupoEnlaces } from "../components/EnlacesRelacionados.astro"
+import UltimosPublicados from "../components/UltimosPublicados.astro"
 import Icon from "../components/Icon.astro"
 import SubjectSymbol from "../components/SubjectSymbol.astro"
-import { asignaturas, cursoDe } from "../data/asignaturas"
+import { asignaturas } from "../data/asignaturas"
 import { orientaciones, rutaOrientaciones } from "../data/orientaciones"
 import { calendario, diasEnTexto, rutaFechas } from "../data/calendario"
-import { cursos, nombreExamen, rutaAnio, rutaAnteriores, rutaCurso, rutaExamen, rutaExtraordinaria, rutaNombres } from "../data/examenes"
+import { cursos, rutaAnio, rutaAnteriores, rutaCurso, rutaExtraordinaria, rutaNombres } from "../data/examenes"
 import { editor, referenciaEditor, sitio } from "../data/sitio"
 import Base from "../layouts/Base.astro"
 
@@ -102,6 +102,8 @@ const jsonLd = {
 }
 
 // Últimos tres cursos con exámenes, cada uno enlazado a su página en las asignaturas indexables.
+// Las páginas de año existen aunque sus exámenes aún no estén publicados (la cola de
+// publicación solo afecta a los exámenes), así que aquí cuentan todos los archivos.
 const examenes = await getCollection("examenes")
 const publicadas = asignaturas.filter((a) => a.indexable)
 const anios = cursos
@@ -114,31 +116,9 @@ const anios = cursos
     ),
   }))
 
-// Exámenes oficiales (junio y julio) del último curso, enlazados directamente.
+// Último y primer curso con exámenes, para el rango de años de la portada.
 const ultimo = cursos.find((c) => examenes.some((e) => e.data.anio === c.anio))
-// Primer curso con exámenes, para el rango de años de la portada.
 const primerAnio = cursos.findLast((c) => examenes.some((e) => e.data.anio === c.anio))?.anio
-const ultimosExamenes: Enlace[] = ultimo
-  ? publicadas.flatMap((a) =>
-      ultimo.oficiales
-        .filter((e) => examenes.some((x) => x.id === `${a.slug}/${ultimo.anio}/${e.slug}`))
-        .map((e) => ({
-          etiqueta: `${a.nombre} · ${e.tipo === "ordinaria" ? "Ordinaria" : "Extraordinaria"}`,
-          texto: `Examen de ${a.nombre} de ${nombreExamen(ultimo.anio, e)} resuelto`,
-          href: rutaExamen(a.slug, ultimo.anio, e),
-        })),
-    )
-  : []
-// Los mismos enlaces repartidos en dos mitades, Ciencias e Idiomas, según el grupo de cada tarjeta.
-const grupoDe = (href: string) => tarjetas.find((t) => href.startsWith(`/${t.slug}/`))?.grupo
-const ultimosGrupos: GrupoEnlaces[] = grupos.map((g) => ({
-  titulo: g.titulo,
-  enlaces: ultimosExamenes.filter((e) => grupoDe(e.href) === g.tarjetas[0].grupo),
-}))
-// Número de reservas del último curso, solo si es el mismo en todas las asignaturas publicadas
-// (en Física de 2026 solo está la reserva 1).
-const conteosReservas = new Set(ultimo ? publicadas.map((a) => cursoDe(a, ultimo).reservas.length) : [])
-const reservasUltimo = conteosReservas.size === 1 ? [...conteosReservas][0] : undefined
 ---
 
 <Base
@@ -273,24 +253,7 @@ const reservasUltimo = conteosReservas.size === 1 ? [...conteosReservas][0] : un
 
   <section class="section latest" id="ultimos">
     <div class="container">
-      <EnlacesRelacionados
-        id="ultimos-examenes"
-        titulo={`Últimos exámenes resueltos: Selectividad ${ultimo?.anio ?? ""}`}
-        grupos={ultimosGrupos}
-      />
-      {
-        ultimo && (
-          <p class="latest-note">
-            Y los {reservasUltimo && `${reservasUltimo} `}exámenes de reserva de {ultimo.anio} en{" "}
-            {publicadas.map((a, i) => (
-              <>
-                {i > 0 && (i === publicadas.length - 1 ? " y " : ", ")}
-                <a href={rutaAnio(a.slug, ultimo.anio)}>{`${a.nombre} ${ultimo.anio}`}</a>{i === publicadas.length - 1 && "."}
-              </>
-            ))}
-          </p>
-        )
-      }
+      <UltimosPublicados />
     </div>
   </section>
 
