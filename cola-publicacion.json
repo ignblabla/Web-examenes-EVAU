@@ -11,18 +11,18 @@
       "anio": 2026,
       "convocatoria": "junio",
       "archivo": "src/content/examenes/matematicas-ii/2026/junio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-04",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-04T10:01:02+01:00"
     },
     {
       "asignatura": "matematicas-aplicadas",
       "anio": 2026,
       "convocatoria": "junio",
       "archivo": "src/content/examenes/matematicas-aplicadas/2026/junio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-04",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-04T10:01:02+01:00"
     },
     {
       "asignatura": "fisica",
