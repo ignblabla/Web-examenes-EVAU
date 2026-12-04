@@ -2,18 +2,25 @@
 # (cola-publicacion.json) con scripts/publicacion.mjs, compila, verifica, guarda la cola en main
 # y despliega en GitHub Pages.
 #
-# GitHub Actions usa UTC y no sabe de horarios de verano: se lanza a las 05:00 y a las 06:00 UTC
+# GitHub Actions usa UTC y no sabe de horarios de verano: se lanza a las 05:07 y a las 06:07 UTC
 # y el script solo publica a partir de las 7:00 de Madrid y una vez al día. En invierno (CET,
-# +01:00) publica la de las 06:00 UTC; en verano (CEST, +02:00, desde el 28 de marzo de 2027) la
-# de las 05:00 UTC, y la otra no hace nada. La de las 08:30 UTC es un reintento por si GitHub se
-# salta o retrasa las anteriores (pasa con los cron): si ya se publicó, tampoco hace nada.
+# +01:00) publica la de las 06:07 UTC; en verano (CEST, +02:00, desde el 28 de marzo de 2027) la
+# de las 05:07 UTC, y la otra no hace nada.
+#
+# GitHub retrasa o se salta los cron en las horas en punto (mucha carga a esa hora): el 4 de
+# diciembre de 2026 no se lanzó ni el de las 05:00 ni el de las 06:00. Por eso van en minutos
+# raros y hay varios reintentos: si ya se publicó ese día, no hacen nada.
 name: Publicación diaria
 
 on:
   schedule:
-    - cron: "0 5 * * *"
-    - cron: "0 6 * * *"
-    - cron: "30 8 * * *"
+    - cron: "7 5 * * *"
+    - cron: "7 6 * * *"
+    - cron: "37 6 * * *"
+    - cron: "13 7 * * *"
+    - cron: "43 7 * * *"
+    - cron: "19 9 * * *"
+    - cron: "23 11 * * *"
   workflow_dispatch:
     inputs:
       forzar:
