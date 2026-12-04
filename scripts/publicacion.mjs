@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Publicación diaria de exámenes: un examen nuevo cada día a las 10:00 (Europe/Madrid).
+// Publicación diaria de exámenes: cada día a las 10:00 (Europe/Madrid) se publican los exámenes
+// que dice "porDia" en la cola (2 desde el 4 de diciembre de 2026), todos en la misma ejecución.
 //
 // La cola (cola-publicacion.json) dice qué exámenes están publicados; el resto son borradores:
 // el build no genera su página (solo una redirección temporal a la asignatura), no salen en el
@@ -10,13 +11,14 @@
 // Uso (npm run cola -- <orden>):
 //   generar [--inicio=AAAA-MM-DD]  Crea la cola en el orden fijado. No pisa una cola existente.
 //   lista                          Toda la cola con su estado y su fecha.
-//   hoy                            Qué examen toca hoy (o cuál se ha publicado hoy).
+//   hoy                            Qué exámenes tocan hoy (o cuáles se han publicado hoy).
 //   proximos [n]                   Los n siguientes (10 por defecto).
-//   publicar                       Publica el siguiente si toca (a partir de las 10:00 de Madrid y
-//                                  si hoy no se ha publicado ninguno). Es lo que lanza el cron.
-//   publicar --forzar              Publica el siguiente ya, aunque hoy ya se haya publicado otro.
+//   publicar                       Publica los que falten hoy hasta completar "porDia" (a partir
+//                                  de las 10:00 de Madrid). Es lo que lanza el cron.
+//   publicar --forzar              Publica uno más ya, aunque hoy ya se hayan publicado todos.
 //   simular [--dias=3] [--fecha=AAAA-MM-DDTHH:MM]
 //                                  Qué se publicaría (y dónde aparecería) sin tocar nada.
+//   recalcular                     Rehace las fechas previstas (tras cambiar "porDia" o el orden).
 //   pausar / reanudar              Detiene o reanuda la publicación diaria.
 //   fallo "texto"                  Anota un fallo en el registro (lo usa el workflow).
 //
@@ -101,6 +103,9 @@ function fechaCorta(fecha) {
 
 const leer = () => JSON.parse(fs.readFileSync(COLA, "utf8"))
 const guardar = (cola) => fs.writeFileSync(COLA, JSON.stringify(cola, null, 2) + "\n")
+// Exámenes que se publican cada día ("porDia" en la cola; 1 si no está).
+const porDia = (cola) => cola.porDia ?? 1
+const publicadosEl = (cola, fecha) => cola.examenes.filter((e) => e.fechaPublicacion.startsWith(fecha))
 const id = (e) => `${e.asignatura}/${e.anio}/${e.convocatoria}`
 const ruta = (e) => `/${id(e)}/`
 const nombre = (e) => `${NOMBRES[e.asignatura]}, ${e.convocatoria.replace("-", " ")} de ${e.anio}`
@@ -111,22 +116,26 @@ function registrar(texto) {
   console.log(linea)
 }
 
-// Primer día libre: hoy si aún no se ha publicado nada hoy (y la cola ya ha empezado), si no
-// mañana. Así un día que falla no se recupera publicando dos a la vez.
+// Primer hueco: hoy, con los huecos que queden hasta "porDia" (si la cola ya ha empezado), o
+// mañana si hoy ya están todos. Un día que falla no se recupera: al día siguiente se publican
+// "porDia", no más.
 function primerHueco(cola, momento) {
-  const publicadoHoy = cola.examenes.some((e) => e.fechaPublicacion.startsWith(momento.fecha))
-  const base = publicadoHoy ? sumarDias(momento.fecha, 1) : momento.fecha
-  return base < cola.inicio ? cola.inicio : base
+  if (momento.fecha < cola.inicio) return { fecha: cola.inicio, libres: porDia(cola) }
+  const libres = porDia(cola) - publicadosEl(cola, momento.fecha).length
+  return libres > 0 ? { fecha: momento.fecha, libres } : { fecha: sumarDias(momento.fecha, 1), libres: porDia(cola) }
 }
 
-// Fechas previstas de los pendientes, un día cada uno a partir del primer hueco. Los "no
-// disponible" no gastan día.
+// Fechas previstas de los pendientes, "porDia" exámenes por día a partir del primer hueco. Los
+// "no disponible" no gastan hueco.
 function recalcular(cola, momento) {
-  let fecha = primerHueco(cola, momento)
+  let { fecha, libres } = primerHueco(cola, momento)
   for (const e of cola.examenes) {
     if (e.estado === "pendiente") {
       e.fechaPrevista = fecha
-      fecha = sumarDias(fecha, 1)
+      if (--libres === 0) {
+        fecha = sumarDias(fecha, 1)
+        libres = porDia(cola)
+      }
     } else if (e.estado === "no disponible") {
       e.fechaPrevista = ""
     }
@@ -163,9 +172,10 @@ function generar() {
   }
   const cola = {
     descripcion:
-      "Cola de publicación diaria: un examen cada día a las 10:00 (Europe/Madrid). La genera y la actualiza scripts/publicacion.mjs; el build solo publica las entradas con estado \"publicado\".",
+      "Cola de publicación diaria: cada día a las 10:00 (Europe/Madrid) se publican los exámenes que dice porDia. La genera y la actualiza scripts/publicacion.mjs; el build solo publica las entradas con estado \"publicado\".",
     zona: ZONA,
     hora: `${String(HORA).padStart(2, "0")}:00`,
+    porDia: 2,
     inicio: opcion("inicio") ?? "2026-12-04",
     pausada: false,
     examenes: ANIOS.flatMap((anio) =>
@@ -202,13 +212,15 @@ function lista() {
 function hoy() {
   const cola = leer()
   const momento = ahora()
-  const deHoy = cola.examenes.find((e) => e.fechaPublicacion.startsWith(momento.fecha))
-  if (deHoy) return console.log(`Hoy (${momento.fecha}) ya se ha publicado ${ruta(deHoy)} a las ${deHoy.fechaPublicacion.slice(11, 16)}.`)
+  for (const e of publicadosEl(cola, momento.fecha))
+    console.log(`Hoy (${momento.fecha}) ya se ha publicado ${ruta(e)} a las ${e.fechaPublicacion.slice(11, 16)}.`)
   recalcular(cola, momento)
-  const siguiente = cola.examenes.find((e) => e.estado === "pendiente")
-  if (!siguiente) return console.log("La cola está terminada: no queda nada por publicar.")
-  const cuando = siguiente.fechaPrevista === momento.fecha ? `hoy a las ${cola.hora}` : `el ${siguiente.fechaPrevista} a las ${cola.hora}`
-  console.log(`${cola.pausada ? "[PAUSADA] " : ""}Siguiente: ${ruta(siguiente)} (${nombre(siguiente)}), ${cuando}.`)
+  const pendientes = cola.examenes.filter((e) => e.estado === "pendiente")
+  if (pendientes.length === 0) return console.log("La cola está terminada: no queda nada por publicar.")
+  const fecha = pendientes[0].fechaPrevista
+  const cuando = fecha === momento.fecha ? `hoy a las ${cola.hora}` : `el ${fecha} a las ${cola.hora}`
+  for (const e of pendientes.filter((e) => e.fechaPrevista === fecha))
+    console.log(`${cola.pausada ? "[PAUSADA] " : ""}Siguiente: ${ruta(e)} (${nombre(e)}), ${cuando}.`)
 }
 
 function proximos() {
@@ -235,9 +247,9 @@ function publicar() {
     console.log(`La publicación empieza el ${cola.inicio}: hoy (${momento.fecha}) no se publica nada.`)
     return salida(false)
   }
-  const deHoy = cola.examenes.find((e) => e.fechaPublicacion.startsWith(momento.fecha))
-  if (deHoy && !forzar) {
-    console.log(`Hoy ya se ha publicado ${ruta(deHoy)}: no se publica otro.`)
+  const deHoy = publicadosEl(cola, momento.fecha)
+  if (deHoy.length >= porDia(cola) && !forzar) {
+    console.log(`Hoy ya se han publicado ${deHoy.map(ruta).join(" y ")}: no se publica otro.`)
     return salida(false)
   }
   if (momento.hora < HORA && !forzar) {
@@ -245,21 +257,24 @@ function publicar() {
     return salida(false)
   }
   comprobarArchivos(cola)
-  const siguiente = cola.examenes.find((e) => e.estado === "pendiente")
-  if (!siguiente) {
+  const cuantos = forzar ? 1 : porDia(cola) - deHoy.length
+  const siguientes = cola.examenes.filter((e) => e.estado === "pendiente").slice(0, cuantos)
+  if (siguientes.length === 0) {
     const ultima = fs.existsSync(LOG) ? fs.readFileSync(LOG, "utf8").trim().split("\n").at(-1) : ""
     if (!ultima?.includes("COLA TERMINADA")) registrar("COLA TERMINADA: no queda ningún examen pendiente.")
     else console.log("La cola está terminada.")
     guardar(cola)
     return salida(false)
   }
-  siguiente.estado = "publicado"
-  siguiente.fechaPublicacion = momento.iso
-  siguiente.fechaPrevista ||= momento.fecha
+  for (const e of siguientes) {
+    e.estado = "publicado"
+    e.fechaPublicacion = momento.iso
+    e.fechaPrevista ||= momento.fecha
+  }
   recalcular(cola, momento)
   guardar(cola)
-  registrar(`PUBLICADO ${id(siguiente)}${forzar ? " (a mano, --forzar)" : ""}`)
-  salida(true, id(siguiente))
+  for (const e of siguientes) registrar(`PUBLICADO ${id(e)}${forzar ? " (a mano, --forzar)" : ""}`)
+  salida(true, siguientes.map(id).join(", "))
 }
 
 function simular() {
@@ -268,23 +283,25 @@ function simular() {
   let momento = ahora()
   comprobarArchivos(cola)
   for (let i = 0; i < dias; i++) {
-    const publicadoHoy = cola.examenes.some((e) => e.fechaPublicacion.startsWith(momento.fecha))
-    const siguiente = cola.examenes.find((e) => e.estado === "pendiente")
+    const libres = porDia(cola) - publicadosEl(cola, momento.fecha).length
+    const siguientes = cola.examenes.filter((e) => e.estado === "pendiente").slice(0, Math.max(libres, 0))
     console.log(`\n${fechaCorta(momento.fecha)}, ${momento.iso.slice(11, 16)} (Madrid)`)
     if (cola.pausada) console.log("  Pausada: no se publicaría nada.")
     else if (momento.fecha < cola.inicio) console.log(`  Antes del inicio (${cola.inicio}): nada.`)
-    else if (publicadoHoy) console.log("  Ya hay un examen publicado hoy: nada.")
+    else if (libres <= 0) console.log("  Hoy ya están publicados todos los del día: nada.")
     else if (momento.hora < HORA) console.log(`  Antes de las ${cola.hora}: nada.`)
-    else if (!siguiente) console.log("  Cola terminada: nada (se anotaría el aviso en el registro).")
+    else if (siguientes.length === 0) console.log("  Cola terminada: nada (se anotaría el aviso en el registro).")
     else {
-      siguiente.estado = "publicado"
-      siguiente.fechaPublicacion = momento.iso
       const fecha = new Date(`${momento.fecha}T12:00:00Z`).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-      console.log(`  Publicaría: ${ruta(siguiente)} (${nombre(siguiente)})`)
-      console.log(`  Archivo: ${siguiente.archivo}`)
-      console.log(`  En la página: "Publicado el ${fecha}"`)
-      console.log(`  JSON-LD datePublished: ${momento.iso} · sitemap <lastmod>: ${momento.iso}`)
-      console.log(`  Aparecería en: ${listados(siguiente).join("; ")}`)
+      for (const siguiente of siguientes) {
+        siguiente.estado = "publicado"
+        siguiente.fechaPublicacion = momento.iso
+        console.log(`  Publicaría: ${ruta(siguiente)} (${nombre(siguiente)})`)
+        console.log(`    Archivo: ${siguiente.archivo}`)
+        console.log(`    En la página: "Publicado el ${fecha}"`)
+        console.log(`    JSON-LD datePublished: ${momento.iso} · sitemap <lastmod>: ${momento.iso}`)
+        console.log(`    Aparecería en: ${listados(siguiente).join("; ")}`)
+      }
     }
     momento = madrid(instanteDe(`${sumarDias(momento.fecha, 1)}T${momento.iso.slice(11, 16)}`))
   }
@@ -305,6 +322,13 @@ const ordenes = {
   proximos,
   publicar,
   simular,
+  recalcular: () => {
+    const cola = leer()
+    comprobarArchivos(cola)
+    recalcular(cola, ahora())
+    guardar(cola)
+    console.log(`Fechas previstas recalculadas (${porDia(cola)} al día).`)
+  },
   pausar: () => pausar(true),
   reanudar: () => pausar(false),
   fallo: () => registrar(`ERROR ${args.slice(1).filter((a) => !a.startsWith("--")).join(" ") || "sin detalle"}`),

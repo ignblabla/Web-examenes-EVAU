@@ -7,7 +7,7 @@
 // esta página desaparece y la ruta vuelve a servir el examen.
 import { buscarAsignatura } from "./asignaturas"
 import { fechaLarga } from "./fechas"
-import { entradas, horaPublicacion } from "./publicacion"
+import { entradas, horaPublicacion, nuevosCadaDia, porDia } from "./publicacion"
 
 const escapar = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;")
 
@@ -26,7 +26,7 @@ export function paginaBorrador(slug: string, id: string) {
 <meta http-equiv="refresh" content="1;url=${destino}">
 </head>
 <body>
-<p>Este examen de ${escapar(asignatura.nombre)} todavía no está publicado: cada día a las ${horaPublicacion} se publica un examen resuelto nuevo.${cuando}</p>
+<p>Este examen de ${escapar(asignatura.nombre)} todavía no está publicado: cada día a las ${horaPublicacion} se ${porDia === 1 ? "publica" : "publican"} ${nuevosCadaDia}.${cuando}</p>
 <p><a href="${destino}">Ver los exámenes de ${escapar(asignatura.nombre)}</a></p>
 </body>
 </html>

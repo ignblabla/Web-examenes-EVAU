@@ -19,6 +19,12 @@ export interface EntradaCola {
 
 export const entradas = cola.examenes as EntradaCola[]
 export const horaPublicacion = cola.hora
+// Cuántos exámenes se publican cada día ("porDia" en la cola).
+export const porDia: number = (cola as { porDia?: number }).porDia ?? 1
+const numeros = ["", "un", "dos", "tres", "cuatro", "cinco"]
+// "dos exámenes resueltos nuevos" o "un examen resuelto nuevo", según porDia.
+export const nuevosCadaDia =
+  porDia === 1 ? "un examen resuelto nuevo" : `${numeros[porDia] ?? porDia} exámenes resueltos nuevos`
 
 const clave = (asignatura: string, anio: number, convocatoria: string) => `${asignatura}/${anio}/${convocatoria}`
 

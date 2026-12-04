@@ -1,4 +1,4 @@
-# Publica un examen nuevo cada día a las 10:00 (Europe/Madrid): marca el siguiente de la cola
+# Publica cada día a las 10:00 (Europe/Madrid) los exámenes que dice "porDia" (2): marca los siguientes de la cola
 # (cola-publicacion.json) con scripts/publicacion.mjs, compila, verifica, guarda la cola en main
 # y despliega en GitHub Pages.
 #
@@ -7,7 +7,7 @@
 # Actions: Read and write. Los cron de GitHub no son fiables (el 4 de diciembre de 2026 no se
 # lanzó ninguno de los de primera hora), así que aquí solo quedan dos de respaldo, en minutos
 # raros: 09:19 y 11:23 UTC (10:19 y 12:23 en invierno, 11:19 y 13:23 en verano). El script solo
-# publica a partir de las 10:00 de Madrid y una vez al día: si ya se publicó, no hacen nada.
+# publica a partir de las 10:00 de Madrid y hasta "porDia" al día: si ya están, no hacen nada.
 name: Publicación diaria
 
 on:
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       forzar:
-        description: "Publicar el siguiente ya, aunque hoy ya se haya publicado otro"
+        description: "Publicar uno más ya, aunque hoy ya se hayan publicado los del día"
         type: boolean
         default: false
 

@@ -5,7 +5,7 @@
 import { buscarAsignatura } from "../data/asignaturas"
 import { nombreExamen, rutaExamen } from "../data/examenes"
 import { fechaLarga } from "../data/fechas"
-import { horaPublicacion, proximaFecha, ultimosPublicados } from "../data/publicacion"
+import { horaPublicacion, nuevosCadaDia, proximaFecha, ultimosPublicados } from "../data/publicacion"
 import EnlacesRelacionados from "./EnlacesRelacionados.astro"
 
 interface Props {
@@ -26,7 +26,7 @@ const enlaces = ultimos.map((e) => ({
 
 <section class="year-notes ultimos-publicados" aria-labelledby={`${id}-aviso`}>
   <p class="ultimos-aviso" id={`${id}-aviso`}>
-    <strong>Nuevo examen resuelto cada día a las {horaPublicacion}.</strong>{" "}
+    <strong>{nuevosCadaDia[0].toUpperCase() + nuevosCadaDia.slice(1)} cada día a las {horaPublicacion}.</strong>{" "}
     {
       ultimos.length === 0
         ? proxima
