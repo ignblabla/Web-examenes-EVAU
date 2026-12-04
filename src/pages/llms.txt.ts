@@ -45,7 +45,7 @@ export const GET: APIRoute = async ({ site }) => {
     "",
     "Cada examen está en /<asignatura>/<año>/<junio|julio|reserva-1…reserva-4>/.",
     "",
-    "Los exámenes se publican de uno en uno: un examen resuelto nuevo cada día a las 7:00 (hora de Madrid).",
+    "Los exámenes se publican de uno en uno: un examen resuelto nuevo cada día a las 10:00 (hora de Madrid).",
     ...(ultimos.length
       ? ["", "## Últimos exámenes publicados", "", ...ultimos.map((e) => `- [${asignaturas.find((a) => a.slug === e.asignatura)?.nombre}, ${e.examen.titulo.toLowerCase()} de ${e.anio}](${url(`/${e.asignatura}/${e.anio}/${e.convocatoria}/`)}): publicado el ${e.fechaPublicacion.slice(0, 10)}`)]
       : []),

@@ -1,24 +1,17 @@
-# Publica un examen nuevo cada día a las 7:00 (Europe/Madrid): marca el siguiente de la cola
+# Publica un examen nuevo cada día a las 10:00 (Europe/Madrid): marca el siguiente de la cola
 # (cola-publicacion.json) con scripts/publicacion.mjs, compila, verifica, guarda la cola en main
 # y despliega en GitHub Pages.
 #
-# GitHub Actions usa UTC y no sabe de horarios de verano: se lanza a las 05:07 y a las 06:07 UTC
-# y el script solo publica a partir de las 7:00 de Madrid y una vez al día. En invierno (CET,
-# +01:00) publica la de las 06:07 UTC; en verano (CEST, +02:00, desde el 28 de marzo de 2027) la
-# de las 05:07 UTC, y la otra no hace nada.
-#
-# GitHub retrasa o se salta los cron en las horas en punto (mucha carga a esa hora): el 4 de
-# diciembre de 2026 no se lanzó ni el de las 05:00 ni el de las 06:00. Por eso van en minutos
-# raros y hay varios reintentos: si ya se publicó ese día, no hacen nada.
+# Quién lo lanza: un cron externo (cron-job.org) a las 10:00 de Madrid, que llama a la API de
+# GitHub (workflow_dispatch) con un token de grano fino limitado a este repositorio y al permiso
+# Actions: Read and write. Los cron de GitHub no son fiables (el 4 de diciembre de 2026 no se
+# lanzó ninguno de los de primera hora), así que aquí solo quedan dos de respaldo, en minutos
+# raros: 09:19 y 11:23 UTC (10:19 y 12:23 en invierno, 11:19 y 13:23 en verano). El script solo
+# publica a partir de las 10:00 de Madrid y una vez al día: si ya se publicó, no hacen nada.
 name: Publicación diaria
 
 on:
   schedule:
-    - cron: "7 5 * * *"
-    - cron: "7 6 * * *"
-    - cron: "37 6 * * *"
-    - cron: "13 7 * * *"
-    - cron: "43 7 * * *"
     - cron: "19 9 * * *"
     - cron: "23 11 * * *"
   workflow_dispatch:
@@ -54,7 +47,7 @@ jobs:
           node-version: 22.17.1
           cache: npm
 
-      # Decide si toca publicar y marca el examen en la cola. Si no toca (antes de las 7:00, ya
+      # Decide si toca publicar y marca el examen en la cola. Si no toca (antes de las 10:00, ya
       # publicado hoy, pausada o cola terminada), el resto de pasos no se ejecuta.
       - id: cola
         run: node scripts/publicacion.mjs publicar ${{ inputs.forzar && '--forzar' || '' }}

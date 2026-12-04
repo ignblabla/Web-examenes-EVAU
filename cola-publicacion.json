@@ -1,7 +1,7 @@
 {
-  "descripcion": "Cola de publicación diaria: un examen cada día a las 7:00 (Europe/Madrid). La genera y la actualiza scripts/publicacion.mjs; el build solo publica las entradas con estado \"publicado\".",
+  "descripcion": "Cola de publicación diaria: un examen cada día a las 10:00 (Europe/Madrid). La genera y la actualiza scripts/publicacion.mjs; el build solo publica las entradas con estado \"publicado\".",
   "zona": "Europe/Madrid",
-  "hora": "07:00",
+  "hora": "10:00",
   "inicio": "2026-12-04",
   "pausada": false,
   "examenes": [

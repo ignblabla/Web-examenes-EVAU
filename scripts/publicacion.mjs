@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Publicación diaria de exámenes: un examen nuevo cada día a las 7:00 (Europe/Madrid).
+// Publicación diaria de exámenes: un examen nuevo cada día a las 10:00 (Europe/Madrid).
 //
 // La cola (cola-publicacion.json) dice qué exámenes están publicados; el resto son borradores:
 // el build no genera su página (solo una redirección temporal a la asignatura), no salen en el
@@ -12,7 +12,7 @@
 //   lista                          Toda la cola con su estado y su fecha.
 //   hoy                            Qué examen toca hoy (o cuál se ha publicado hoy).
 //   proximos [n]                   Los n siguientes (10 por defecto).
-//   publicar                       Publica el siguiente si toca (a partir de las 7:00 de Madrid y
+//   publicar                       Publica el siguiente si toca (a partir de las 10:00 de Madrid y
 //                                  si hoy no se ha publicado ninguno). Es lo que lanza el cron.
 //   publicar --forzar              Publica el siguiente ya, aunque hoy ya se haya publicado otro.
 //   simular [--dias=3] [--fecha=AAAA-MM-DDTHH:MM]
@@ -26,7 +26,7 @@ import fs from "node:fs"
 const COLA = "cola-publicacion.json"
 const LOG = "publicacion.log"
 const ZONA = "Europe/Madrid"
-const HORA = 7
+const HORA = 10
 
 // Orden de publicación: por año (del más reciente al más antiguo), dentro de cada año por
 // convocatoria y dentro de cada convocatoria por asignatura.
@@ -73,9 +73,9 @@ function madrid(instante = new Date()) {
   }
 }
 
-// "2026-12-07T07:00" en hora de Madrid → instante real.
+// "2026-12-07T10:00" en hora de Madrid → instante real.
 function instanteDe(local) {
-  const [fecha, hora = "07:00"] = local.split("T")
+  const [fecha, hora = `${String(HORA).padStart(2, "0")}:00`] = local.split("T")
   // El desfase de ese día: se prueba con +01:00 y se corrige si en esa fecha era +02:00.
   let instante = new Date(`${fecha}T${hora}:00+01:00`)
   if (madrid(instante).hora !== Number(hora.slice(0, 2))) instante = new Date(`${fecha}T${hora}:00+02:00`)
@@ -163,7 +163,7 @@ function generar() {
   }
   const cola = {
     descripcion:
-      "Cola de publicación diaria: un examen cada día a las 7:00 (Europe/Madrid). La genera y la actualiza scripts/publicacion.mjs; el build solo publica las entradas con estado \"publicado\".",
+      "Cola de publicación diaria: un examen cada día a las 10:00 (Europe/Madrid). La genera y la actualiza scripts/publicacion.mjs; el build solo publica las entradas con estado \"publicado\".",
     zona: ZONA,
     hora: `${String(HORA).padStart(2, "0")}:00`,
     inicio: opcion("inicio") ?? "2026-12-04",
