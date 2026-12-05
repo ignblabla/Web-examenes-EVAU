@@ -29,18 +29,18 @@
       "anio": 2026,
       "convocatoria": "junio",
       "archivo": "src/content/examenes/fisica/2026/junio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-05",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-05T10:01:03+01:00"
     },
     {
       "asignatura": "ingles",
       "anio": 2026,
       "convocatoria": "junio",
       "archivo": "src/content/examenes/ingles/2026/junio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-05",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-05T10:01:03+01:00"
     },
     {
       "asignatura": "frances",
