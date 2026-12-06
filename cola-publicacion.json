@@ -47,18 +47,18 @@
       "anio": 2026,
       "convocatoria": "junio",
       "archivo": "src/content/examenes/frances/2026/junio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-06",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-06T10:01:06+01:00"
     },
     {
       "asignatura": "matematicas-ii",
       "anio": 2026,
       "convocatoria": "julio",
       "archivo": "src/content/examenes/matematicas-ii/2026/julio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-06",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-06T10:01:06+01:00"
     },
     {
       "asignatura": "matematicas-aplicadas",
