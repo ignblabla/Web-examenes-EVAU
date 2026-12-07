@@ -65,18 +65,18 @@
       "anio": 2026,
       "convocatoria": "julio",
       "archivo": "src/content/examenes/matematicas-aplicadas/2026/julio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-07",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-07T10:01:08+01:00"
     },
     {
       "asignatura": "fisica",
       "anio": 2026,
       "convocatoria": "julio",
       "archivo": "src/content/examenes/fisica/2026/julio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-07",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-07T10:01:08+01:00"
     },
     {
       "asignatura": "ingles",
