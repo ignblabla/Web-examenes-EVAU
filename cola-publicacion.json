@@ -83,18 +83,18 @@
       "anio": 2026,
       "convocatoria": "julio",
       "archivo": "src/content/examenes/ingles/2026/julio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-08",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-08T10:01:06+01:00"
     },
     {
       "asignatura": "frances",
       "anio": 2026,
       "convocatoria": "julio",
       "archivo": "src/content/examenes/frances/2026/julio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-08",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-08T10:01:06+01:00"
     },
     {
       "asignatura": "matematicas-ii",
