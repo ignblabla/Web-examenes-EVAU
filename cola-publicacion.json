@@ -101,18 +101,18 @@
       "anio": 2026,
       "convocatoria": "reserva-1",
       "archivo": "src/content/examenes/matematicas-ii/2026/reserva-1.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-09",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-09T10:01:13+01:00"
     },
     {
       "asignatura": "matematicas-aplicadas",
       "anio": 2026,
       "convocatoria": "reserva-1",
       "archivo": "src/content/examenes/matematicas-aplicadas/2026/reserva-1.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-09",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-09T10:01:13+01:00"
     },
     {
       "asignatura": "fisica",
