@@ -1,4 +1,5 @@
 ---
+import { listadoVacio } from "../../../data/sin-contenido.mjs"
 import { getCollection } from "astro:content"
 import { examenesPublicados, ejerciciosPublicados } from "../../../data/publicacion"
 import EnlacesRelacionados, { type Enlace } from "../../../components/EnlacesRelacionados.astro"
@@ -137,7 +138,7 @@ const jsonLd = {
   description={descripcion}
   jsonLd={jsonLd}
   image={`/og/${slug}.png`}
-  noindex={!asignatura.indexable}
+  noindex={!asignatura.indexable || listadoVacio(Astro.url.pathname)}
 >
   <section class="hero exam-hero">
     <div class="container">

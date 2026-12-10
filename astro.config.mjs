@@ -10,6 +10,8 @@ import { asignaturas } from './src/data/asignaturas.ts'
 import { fechaSitemap } from './src/data/fechas.ts'
 // Páginas legales: indexables, pero fuera del sitemap porque no deben posicionar.
 import { sinSitemap } from './src/data/sin-sitemap.mjs'
+// Listados de año sin ningún examen publicado: noindex y fuera del sitemap.
+import { listadoVacio } from './src/data/sin-contenido.mjs'
 
 // Las asignaturas sin resolver llevan noindex y no entran en el sitemap.
 const ocultas = [
@@ -59,7 +61,8 @@ export default defineConfig({
           !sinSitemap.includes(ruta) &&
           !ocultas.some((o) => ruta.startsWith(o)) &&
           !(ruta in redirecciones) &&
-          !borradores.has(ruta)
+          !borradores.has(ruta) &&
+          !listadoVacio(ruta)
         )
       },
       // Solo loc y lastmod. lastmod es la fecha que se ve en la página (git o anotada a mano);
