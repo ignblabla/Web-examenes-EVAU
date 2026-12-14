@@ -200,9 +200,9 @@
       "anio": 2026,
       "convocatoria": "reserva-3",
       "archivo": "src/content/examenes/matematicas-aplicadas/2026/reserva-3.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-14",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-14T10:01:14+01:00"
     },
     {
       "asignatura": "fisica",
@@ -218,9 +218,9 @@
       "anio": 2026,
       "convocatoria": "reserva-3",
       "archivo": "src/content/examenes/ingles/2026/reserva-3.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-14",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-14T10:01:14+01:00"
     },
     {
       "asignatura": "frances",
