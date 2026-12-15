@@ -227,18 +227,18 @@
       "anio": 2026,
       "convocatoria": "reserva-3",
       "archivo": "src/content/examenes/frances/2026/reserva-3.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-15",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-15T10:01:13+01:00"
     },
     {
       "asignatura": "matematicas-ii",
       "anio": 2026,
       "convocatoria": "reserva-4",
       "archivo": "src/content/examenes/matematicas-ii/2026/reserva-4.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-15",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-15T10:01:13+01:00"
     },
     {
       "asignatura": "matematicas-aplicadas",
