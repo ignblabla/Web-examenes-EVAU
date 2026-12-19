@@ -308,18 +308,18 @@
       "anio": 2025,
       "convocatoria": "junio",
       "archivo": "src/content/examenes/ingles/2025/junio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-19",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-19T10:01:08+01:00"
     },
     {
       "asignatura": "frances",
       "anio": 2025,
       "convocatoria": "junio",
       "archivo": "src/content/examenes/frances/2025/junio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-19",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-19T10:01:08+01:00"
     },
     {
       "asignatura": "matematicas-ii",
