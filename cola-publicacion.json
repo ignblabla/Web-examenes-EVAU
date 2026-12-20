@@ -326,18 +326,18 @@
       "anio": 2025,
       "convocatoria": "julio",
       "archivo": "src/content/examenes/matematicas-ii/2025/julio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-20",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-20T10:01:09+01:00"
     },
     {
       "asignatura": "matematicas-aplicadas",
       "anio": 2025,
       "convocatoria": "julio",
       "archivo": "src/content/examenes/matematicas-aplicadas/2025/julio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-20",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-20T10:01:09+01:00"
     },
     {
       "asignatura": "fisica",
