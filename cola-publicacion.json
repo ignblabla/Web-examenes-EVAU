@@ -344,18 +344,18 @@
       "anio": 2025,
       "convocatoria": "julio",
       "archivo": "src/content/examenes/fisica/2025/julio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-21",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-21T10:01:24+01:00"
     },
     {
       "asignatura": "ingles",
       "anio": 2025,
       "convocatoria": "julio",
       "archivo": "src/content/examenes/ingles/2025/julio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-21",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-21T10:01:24+01:00"
     },
     {
       "asignatura": "frances",
