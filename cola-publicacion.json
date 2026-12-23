@@ -380,18 +380,18 @@
       "anio": 2025,
       "convocatoria": "reserva-1",
       "archivo": "src/content/examenes/matematicas-aplicadas/2025/reserva-1.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-23",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-23T10:01:15+01:00"
     },
     {
       "asignatura": "fisica",
       "anio": 2025,
       "convocatoria": "reserva-1",
       "archivo": "src/content/examenes/fisica/2025/reserva-1.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-23",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-23T10:01:15+01:00"
     },
     {
       "asignatura": "ingles",
