@@ -4,6 +4,7 @@ import { calendario, rutaFechas } from "./calendario"
 import { fechasNombres, rutaNombres } from "./examenes"
 import { orientaciones, rutaOrientaciones } from "./orientaciones"
 import cola from "../../cola-publicacion.json"
+import notasDeCorte from "./notas-de-corte.json"
 
 // Fechas de publicación y de última modificación de cada página: la publicación de cada examen
 // sale de cola-publicacion.json y las modificaciones, del historial de git de sus archivos. La página (article:modified_time, "Revisado el…") y el
@@ -129,6 +130,8 @@ const fechasFijas = new Map<string, string>([
 // <lastmod> del sitemap: la misma fecha que se ve en la página ("Revisado el…", "Actualizado
 // el…"). La llevan los exámenes, las páginas de año y las de fecha fija.
 export function fechaSitemap(ruta: string) {
+  // Notas de corte: el día en que se descargaron los datos, igual en todas sus páginas.
+  if (ruta.startsWith("/notas-de-corte/")) return notasDeCorte.extraido
   return fechasFijas.get(ruta) ?? fechasDe(ruta)?.modificado
 }
 

@@ -83,6 +83,7 @@ export const GET: APIRoute = async ({ site }) => {
     "",
     `- [Fechas de la PAU ${calendario.anio} en Andalucía](${url(rutaFechas)}): calendario y horario`,
     `- [PAU, PEvAU, EBAU o Selectividad: ¿es lo mismo?](${url(rutaNombres)})`,
+    `- [Notas de corte en Andalucía](${url("/notas-de-corte/")}): grados de las universidades públicas andaluzas desde 2010, con datos de la Junta de Andalucía`,
     "",
     "## Optional",
     "",

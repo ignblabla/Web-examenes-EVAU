@@ -14,6 +14,8 @@ const links = [
   { href: `${base}#metodo`, label: "Cómo funciona" },
   { href: `${base}#convocatorias`, label: "Convocatorias" },
 ]
+// Con siete enlaces el menú de escritorio está lleno: las notas de corte van solo en el móvil.
+const linksMovil = [...links, { href: "/notas-de-corte/", label: "Notas de corte" }]
 ---
 
 <header class="site-header">
@@ -38,7 +40,7 @@ const links = [
     </button>
   </div>
   <nav class="mobile-nav" id="mobile-nav" aria-label="Navegación móvil" hidden>
-    {links.map((link) => <a href={link.href}>{link.label}</a>)}
+    {linksMovil.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>
 </header>
 
