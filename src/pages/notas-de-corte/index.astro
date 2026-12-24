@@ -157,7 +157,6 @@ const jsonLd = {
         evolucionado desde {cursoDe(anios[0])}. Son {actuales.length} opciones en {curso}, con las notas definitivas de la
         convocatoria ordinaria.
       </p>
-      <FuenteNotas />
     </div>
   </section>
 
@@ -165,7 +164,9 @@ const jsonLd = {
     <div class="container">
       <section class="curso-section" aria-labelledby="buscar">
         <h2 id="buscar">Busca tu grado</h2>
-        <BuscadorNotas />
+        <BuscadorNotas>
+          <FuenteNotas />
+        </BuscadorNotas>
         <p class="notas-leyenda">
           Nota para Bachillerato y ciclo formativo preferente. <strong>N.P.</strong>: la que se aplicó solo al ciclo no
           preferente. Superar la nota de un año anterior no garantiza plaza. <a href="#como-leer">Cómo leer estas notas</a>.

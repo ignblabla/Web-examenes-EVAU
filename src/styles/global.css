@@ -4322,6 +4322,18 @@ footer {
   justify-self: start;
 }
 
+.curso-section .fechas-meta {
+  max-width: none;
+  margin: 16px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.curso-section .fechas-meta a {
+  border-bottom: 0;
+}
+
 .resultados {
   margin-top: 22px;
 }

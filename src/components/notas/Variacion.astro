@@ -8,7 +8,7 @@ interface Props {
 }
 const { cambio } = Astro.props
 const tipo = cambio === null ? "nd" : cambio > 0 ? "sube" : cambio < 0 ? "baja" : "igual"
-const textos = { nd: "sin nota el curso anterior", sube: "sube", baja: "baja", igual: "sin cambios" }
+const textos = { nd: "sin dato para comparar", sube: "sube", baja: "baja", igual: "sin cambios" }
 const flechas = { nd: "—", sube: "▲", baja: "▼", igual: "=" }
 ---
 

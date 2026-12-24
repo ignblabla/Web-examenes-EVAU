@@ -4,7 +4,8 @@ import ResultadoNota from "./ResultadoNota.astro"
 
 // Buscador de notas de corte. Al compilar lleva las 10 notas más altas del último curso; al usarlo
 // por primera vez, el script pide /notas-de-corte/datos.json y las cambia por los resultados. El
-// estado de los filtros se guarda en la URL. Sin JavaScript, el formulario no se muestra.
+// estado de los filtros se guarda en la URL. Sin JavaScript, el formulario no se muestra. El slot
+// queda entre el formulario y los resultados: ahí va la fuente de los datos.
 const altas = porNota(titulaciones).slice(0, 10)
 ---
 
@@ -36,9 +37,9 @@ const altas = porNota(titulaciones).slice(0, 10)
   <div class="buscador-campo">
     <label for="f-orden">Orden</label>
     <select id="f-orden" name="orden">
-      <option value="nota">Nota, de mayor a menor</option>
-      <option value="nota-asc">Nota, de menor a mayor</option>
-      <option value="nombre">Nombre del grado</option>
+      <option value="nota">Mayor nota</option>
+      <option value="nota-asc">Menor nota</option>
+      <option value="nombre">Nombre (A-Z)</option>
     </select>
   </div>
   <button type="button" class="exam-filter buscador-limpiar" id="f-limpiar">Limpiar filtros</button>
@@ -49,6 +50,7 @@ const altas = porNota(titulaciones).slice(0, 10)
     <a href="#universidades">página de cada universidad</a> y en la <a href="#grados">de cada grado</a>.
   </p>
 </noscript>
+<slot />
 
 <div id="resultados" class="resultados">
   <p class="resultados-estado" id="resultados-estado" role="status" aria-live="polite">
@@ -147,14 +149,14 @@ const altas = porNota(titulaciones).slice(0, 10)
     const cambio = notas[i] && notas[i - 1] ? valor(notas[i]) - valor(notas[i - 1]) : null
     const tipo = cambio === null ? "nd" : cambio > 0 ? "sube" : cambio < 0 ? "baja" : "igual"
     const [simbolo, texto] = {
-      nd: ["—", "sin nota el curso anterior"],
+      nd: ["—", "sin dato para comparar"],
       sube: ["▲", "sube"],
       baja: ["▼", "baja"],
       igual: ["=", "sin cambios"],
     }[tipo]
     const span = elemento("span", `variacion variacion--${tipo}`)
     span.append(...oculto(simbolo, texto))
-    if (cambio) span.append(`${cambio > 0 ? "+" : "−"}${formato(Math.abs(cambio))}`)
+    if (cambio) span.append(` ${cambio > 0 ? "+" : "−"}${formato(Math.abs(cambio))}`)
     return span
   }
 
