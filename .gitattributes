@@ -1,0 +1,2 @@
+# CSV oficiales de las notas de corte: se guardan byte a byte, sin convertir los saltos de línea.
+datos/notas-de-corte/*.csv -text
