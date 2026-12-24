@@ -4,7 +4,9 @@
 // Fuente: página del Distrito Único Andaluz (Junta de Andalucía), copiada en
 // fuentes/calendario-2027.md y con la tabla del horario en fuentes/calendario-2027.png
 // (consultada el 14 de noviembre de 2026). El reparto de asignaturas por día sale de la captura.
-// No hay fechas de inscripción, notas ni revisión en la fuente, así que la página no las da.
+// El 16 de noviembre de 2026 se publicó en el BOJA (campo `boja`). El 24 de diciembre de 2026 se
+// contrastaron con ese PDF todas las fechas, franjas y asignaturas: coinciden.
+// La página no da los plazos de inscripción, notas ni revisión.
 // La fuente publica un único horario por días (1.er, 2.º y 3.er día), debajo de las dos
 // convocatorias: los días de la extraordinaria se corresponden con el 1.er, 2.º y 3.er día.
 
@@ -29,10 +31,19 @@ export const calendario = {
   fuente:
     "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/?q=grados&d=g_b_calendario.php",
   organismo: "Distrito Único Andaluz (Junta de Andalucía)",
-  // Fecha en que se consultó la fuente y se revisó la página.
-  actualizado: "2026-11-14",
-  // La web oficial dice "Pendiente de publicación en BOJA". Cambiar a false al publicarse.
-  pendienteBoja: true,
+  // Día en que se publicó la página y última vez que se revisó con las fuentes.
+  publicado: "2026-11-14",
+  actualizado: "2026-12-24",
+  // Ponlo a true en un curso nuevo mientras las fechas no hayan salido en el BOJA; `boja` se rellena
+  // al pasarlo a false.
+  pendienteBoja: false,
+  // Resolución de 10 de noviembre de 2026 de la Dirección General de Coordinación Universitaria, que
+  // hace público el Acuerdo de 16 de octubre de 2026 de la Comisión Coordinadora Interuniversitaria.
+  boja: {
+    numero: "221",
+    fecha: "2026-11-16",
+    url: "https://www.juntadeandalucia.es/boja/2026/221/BOJA26-221-00007-14882-01_00346111.pdf",
+  },
   ordinaria: ["2027-06-01", "2027-06-02", "2027-06-03"],
   extraordinaria: ["2027-06-29", "2027-06-30", "2027-07-01"],
   citacion: "08:00",

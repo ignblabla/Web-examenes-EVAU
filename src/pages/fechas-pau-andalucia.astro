@@ -74,7 +74,7 @@ function enLista(partes: string[]) {
 
 const boja = c.pendienteBoja
   ? " Las fechas están pendientes de publicación en el BOJA; revisaremos esta página cuando se publiquen."
-  : ""
+  : ` Las fechas están publicadas en el BOJA n.º ${c.boja.numero}, de ${fechaLarga(c.boja.fecha)}.`
 
 const faqs = [
   {
@@ -111,12 +111,12 @@ const jsonLd = {
       mainEntityOfPage: url,
       image: new URL("/og/inicio.png", Astro.site).href,
       inLanguage: "es",
-      datePublished: c.actualizado,
+      datePublished: c.publicado,
       dateModified: c.actualizado,
       author: referenciaAutor(Astro.site),
       publisher: referenciaEditor(Astro.site),
       isAccessibleForFree: true,
-      citation: c.fuente,
+      citation: c.pendienteBoja ? c.fuente : [c.boja.url, c.fuente],
       about: [
         { "@type": "Thing", name: "Prueba de Acceso a la Universidad (PAU) de Andalucía" },
         { "@type": "Thing", name: "Selectividad" },
@@ -156,10 +156,15 @@ const jsonLd = {
       </h1>
       <p class="hero-lead" id="respuesta">{respuesta}</p>
       <p class="fechas-meta">
-        {c.pendienteBoja && (
+        {c.pendienteBoja ? (
           <>
             <strong>Pendiente de publicación en BOJA.</strong> Así lo indica la web oficial;
             revisaremos esta página cuando se publique.{" "}
+          </>
+        ) : (
+          <>
+            Fechas y horario publicados en el{" "}
+            <a href={c.boja.url} rel="noopener" target="_blank">BOJA n.º {c.boja.numero}, de {fechaLarga(c.boja.fecha)}</a>.{" "}
           </>
         )}
         Última actualización: <time datetime={c.actualizado}>{fechaLarga(c.actualizado)}</time>.{" "}
@@ -313,7 +318,10 @@ const jsonLd = {
       </p>
 
       <p class="orientaciones-revision">
-        Fuente: <a href={c.fuente} rel="noopener" target="_blank">calendario de la Prueba de Acceso
+        Fuente: {!c.pendienteBoja && (
+          <><a href={c.boja.url} rel="noopener" target="_blank">BOJA n.º {c.boja.numero}, de {fechaLarga(c.boja.fecha)}</a>, y </>
+        )}
+        <a href={c.fuente} rel="noopener" target="_blank">calendario de la Prueba de Acceso
         a la Universidad</a>, {c.organismo}. Página actualizada el{" "}
         <time datetime={c.actualizado}>{fechaLarga(c.actualizado)}</time>.
       </p>
