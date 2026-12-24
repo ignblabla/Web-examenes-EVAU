@@ -1,0 +1,59 @@
+---
+import { anios, cursoDe, notaEn, rutaGrado, rutaUniversidad, ultimo, variacion, type Titulacion } from "../../data/notas-corte"
+import CeldaNota from "./CeldaNota.astro"
+import Variacion from "./Variacion.astro"
+
+// Un resultado del buscador, desplegable con su histórico. Sin titulación es la plantilla vacía
+// que rellena el script del buscador, para que los dos tengan siempre la misma estructura.
+interface Props {
+  t?: Titulacion
+}
+const { t } = Astro.props
+const historico = t ? [...anios].reverse().map((anio) => ({ anio, nota: notaEn(t, anio), cambio: variacion(t, anio) })) : []
+---
+
+<li class="resultado">
+  <details>
+    <summary>
+      <span class="resultado-nombre">
+        <strong data-campo="grado">{t?.grado}</strong>
+        <span data-campo="lugar">{t && `${t.universidad.nombre} · ${t.centro}`}</span>
+      </span>
+      <span class="resultado-nota" data-campo="nota">{t && <CeldaNota nota={notaEn(t, ultimo)} />}</span>
+      <span class="resultado-cambio" data-campo="cambio">{t && <Variacion cambio={variacion(t)} />}</span>
+    </summary>
+    <div class="resultado-historico">
+      <table>
+        <caption data-campo="titulo">{t && `Notas de corte de ${t.grado} (${t.universidad.nombre}) por curso`}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Curso</th>
+            <th scope="col">Nota</th>
+            <th scope="col">Variación</th>
+          </tr>
+        </thead>
+        <tbody data-campo="historico">
+          {
+            historico.map((h) => (
+              <tr>
+                <th scope="row">{cursoDe(h.anio)}</th>
+                <td><CeldaNota nota={h.nota} /></td>
+                <td><Variacion cambio={h.cambio} /></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="resultado-enlaces" data-campo="enlaces">
+        {
+          t && (
+            <>
+              {t.pagina && <a href={rutaGrado(t.pagina)}>{t.pagina.nombre} en todas las universidades</a>}
+              <a href={rutaUniversidad(t.universidad)}>Notas de la {t.universidad.nombre}</a>
+            </>
+          )
+        }
+      </p>
+    </div>
+  </details>
+</li>

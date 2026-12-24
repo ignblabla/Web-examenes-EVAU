@@ -1,0 +1,217 @@
+---
+import BuscadorNotas from "../../components/notas/BuscadorNotas.astro"
+import EnlacesRelacionados, { type Enlace } from "../../components/EnlacesRelacionados.astro"
+import FuenteNotas from "../../components/notas/FuenteNotas.astro"
+import { calendario, rutaFechas } from "../../data/calendario"
+import {
+  anios, bojaAdmision, conNota, cursoDe, deGrado, deUniversidad, elegir, extraido, formato, fuenteNotas, gradosConPagina,
+  notaEn, porNota, rutaGrado, rutaNotas, rutaUniversidad, titulaciones, ultimo, universidades, universidadesDe,
+} from "../../data/notas-corte"
+import { editor, migas, referenciaEditor, referenciaWeb } from "../../data/sitio"
+import Base from "../../layouts/Base.astro"
+
+// Buscador de notas de corte y puerta a las páginas de universidad y de grado. Los textos
+// explicativos salen de estas fuentes:
+// - Aviso del propio buscador oficial (fuenteNotas): la nota la establece la última persona
+//   admitida; son las definitivas de la convocatoria ordinaria, de la última lista de admitidos,
+//   que se publica en noviembre; y superar la de otro curso no asegura plaza.
+// - Leyenda de los resultados oficiales: N.P., «Para bachillerato y ciclo formativo preferente: 5.
+//   Y para ciclo formativo no preferente la que figure».
+// - Acuerdo de admisión del curso 2026-2027 (BOJA 66, de 8 de abril de 2026), artículo 13: los
+//   títulos relacionados con la rama del grado se atienden junto con Bachillerato y los no
+//   relacionados, «inmediatamente después». Se aplica desde el curso 2019/2020.
+const curso = cursoDe(ultimo)
+const actuales = conNota(titulaciones)
+
+const titulo = elegir([`Notas de corte Andalucía ${curso} y años anteriores`], 30, 60)
+const descripcion = elegir(
+  [
+    `Notas de corte de las ${universidades.length} universidades públicas de Andalucía, de ${cursoDe(anios[0])} a ${curso}. Busca tu grado, compara universidades y mira cómo ha cambiado.`,
+    `Notas de corte de las universidades públicas de Andalucía, de ${cursoDe(anios[0])} a ${curso}. Busca tu grado y mira cómo ha cambiado.`,
+  ],
+  120,
+  160,
+)
+
+const cartas: Enlace[] = universidades.map((u) => {
+  const suyas = porNota(deUniversidad(u))
+  return {
+    etiqueta: `${suyas.length} opciones · hasta ${formato(notaEn(suyas[0], ultimo)!.valor)}`,
+    texto: u.nombre,
+    href: rutaUniversidad(u),
+  }
+})
+const grados = gradosConPagina.map((g) => {
+  const suyas = porNota(deGrado(g))
+  const alta = formato(notaEn(suyas[0], ultimo)!.valor)
+  const baja = formato(notaEn(suyas.at(-1)!, ultimo)!.valor)
+  return { g, donde: universidadesDe(conNota(suyas)).length, rango: alta === baja ? alta : `${baja} a ${alta}` }
+})
+
+// Ejemplo real de «N.P.»: Trabajo Social en Almería.
+const ejemplo = titulaciones.find((t) => t.original === "TRABAJO SOCIAL" && t.universidad.clave === "ALMERÍA" && notaEn(t, ultimo))
+const notaEjemplo = ejemplo && notaEn(ejemplo, ultimo)
+const conEjemplo = notaEjemplo && notaEjemplo.noPreferente !== null
+  ? ` Por ejemplo, Trabajo Social en Almería en ${curso}: ${formato(notaEjemplo.valor)} para Bachillerato y ciclo preferente, y ${formato(notaEjemplo.noPreferente)} solo para ciclo no preferente. En las tablas lo verás como «N.P. ${formato(notaEjemplo.noPreferente)}».`
+  : ""
+
+const faqs = [
+  {
+    pregunta: "¿Qué es la nota de corte?",
+    respuesta:
+      "Es la nota de la última persona admitida en un grado y un centro. No se fija de antemano: depende de cuántas plazas hay, cuánta gente las pide y qué notas trae, así que cambia cada curso.",
+  },
+  {
+    pregunta: "¿Son las notas de julio o las definitivas?",
+    respuesta:
+      "Las definitivas de la convocatoria ordinaria. Corresponden a la última lista de admitidos, que se publica en noviembre. Por eso pueden ser distintas de las que habrás visto en otros medios, que en julio publican las de la primera adjudicación.",
+  },
+  {
+    pregunta: `¿A quién corresponde el curso ${curso}?`,
+    respuesta: `A quienes hicieron la PAU en ${ultimo}. Cada curso lleva el año de la prueba delante: las notas de ${cursoDe(ultimo - 1)} son las de quienes se examinaron en ${ultimo - 1}.`,
+  },
+  {
+    pregunta: "Si supero la nota de otro año, ¿tengo plaza?",
+    respuesta:
+      "No. La nota de un curso anterior es una referencia, no una garantía: la tuya se decidirá con las plazas y las solicitudes de tu año. La propia Junta aconseja pedir suficientes titulaciones por si la nota sube.",
+  },
+  {
+    pregunta: "¿Qué significa un 5,000?",
+    respuesta:
+      "Es el valor más bajo que puede tener la nota. Quiere decir que para entrar bastaba con cumplir los requisitos de acceso, que ya piden un 5 como mínimo.",
+  },
+  {
+    pregunta: "¿Qué diferencia hay entre ciclo preferente y no preferente?",
+    respuesta: `Si entras con un ciclo formativo de grado superior, es preferente cuando tu título está relacionado con la rama de conocimiento del grado que pides. Esas solicitudes se ordenan junto con las de Bachillerato; las de un ciclo no relacionado se atienden después.${conEjemplo}`,
+  },
+  {
+    pregunta: "¿Por qué un grado sale varias veces o le faltan años?",
+    respuesta:
+      "Cada centro y cada grupo (por ejemplo, el que se da en inglés) tiene su propia nota, así que van en filas separadas. Una raya (—) indica que la fuente oficial no da nota para ese curso; no la rellenamos ni la estimamos.",
+  },
+]
+
+const url = new URL(Astro.url.pathname, Astro.site).href
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    editor(Astro.site),
+    {
+      "@type": "CollectionPage",
+      "@id": url,
+      name: titulo,
+      description: descripcion,
+      url,
+      inLanguage: "es",
+      dateModified: extraido,
+      isPartOf: referenciaWeb(Astro.site),
+      publisher: referenciaEditor(Astro.site),
+      isBasedOn: fuenteNotas,
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: [
+          ...universidades.map((u) => ({ nombre: `Notas de corte de la ${u.nombre}`, ruta: rutaUniversidad(u) })),
+          ...gradosConPagina.map((g) => ({ nombre: `Nota de corte de ${g.nombre}`, ruta: rutaGrado(g) })),
+        ].map((x, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: x.nombre,
+          url: new URL(x.ruta, Astro.site).href,
+        })),
+      },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${url}#como-leer`,
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.pregunta,
+        acceptedAnswer: { "@type": "Answer", text: f.respuesta },
+      })),
+    },
+    migas(Astro.site, [{ nombre: "Notas de corte", ruta: rutaNotas }]),
+  ],
+}
+---
+
+<Base title={titulo} description={descripcion} jsonLd={jsonLd} image="/og/notas-de-corte.png" modified={extraido}>
+  <noscript slot="head"><style is:inline>.buscador{display:none!important}</style></noscript>
+  <section class="hero exam-hero notas-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta">
+        <a href="/">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Notas de corte</span>
+      </nav>
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Universidades públicas andaluzas · {anios[0]}-{ultimo}
+      </div>
+      <h1>
+        Notas de corte en Andalucía:
+        <br />
+        <em>{curso} y años anteriores</em>
+      </h1>
+      <p class="hero-lead">
+        Qué nota pedían en cada grado de las {universidades.length} universidades públicas andaluzas y cómo ha
+        evolucionado desde {cursoDe(anios[0])}. Son {actuales.length} opciones en {curso}, con las notas definitivas de la
+        convocatoria ordinaria.
+      </p>
+      <FuenteNotas />
+    </div>
+  </section>
+
+  <section class="exam-body">
+    <div class="container">
+      <section class="curso-section" aria-labelledby="buscar">
+        <h2 id="buscar">Busca tu grado</h2>
+        <BuscadorNotas />
+        <p class="notas-leyenda">
+          Nota para Bachillerato y ciclo formativo preferente. <strong>N.P.</strong>: la que se aplicó solo al ciclo no
+          preferente. Superar la nota de un año anterior no garantiza plaza. <a href="#como-leer">Cómo leer estas notas</a>.
+        </p>
+      </section>
+
+      <EnlacesRelacionados id="universidades" titulo="Por universidad" enlaces={cartas} />
+
+      <section class="curso-section" aria-labelledby="grados">
+        <h2 id="grados">Por grado</h2>
+        <p>
+          Los grados que se imparten en cinco universidades o más, con la nota más baja y la más alta de {curso}. Los
+          demás están en el buscador y en la página de su universidad.
+        </p>
+        <ul class="notas-grados">
+          {grados.map(({ g, donde, rango }) => (
+            <li>
+              <a href={rutaGrado(g)}>{g.nombre}</a>
+              <span>{rango} · {donde} universidades</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="curso-section" aria-labelledby="como-leer">
+        <h2 id="como-leer">Cómo leer estas notas</h2>
+        {
+          faqs.map((f) => (
+            <>
+              <h3>{f.pregunta}</h3>
+              <p>{f.respuesta}</p>
+            </>
+          ))
+        }
+        <p>
+          Fuentes: el aviso y la leyenda del{" "}
+          <a href={fuenteNotas} rel="noopener" target="_blank">buscador oficial</a> y, para el orden de las solicitudes de
+          ciclo formativo, el artículo 13 del{" "}
+          <a href={bojaAdmision} rel="noopener" target="_blank">acuerdo de admisión del curso 2026-2027</a> (BOJA núm. 66,
+          de 8 de abril de 2026).
+        </p>
+        <p>
+          ¿Te examinas este curso? Mira las <a href={rutaFechas}>fechas y el horario de la PAU {calendario.anio}</a> y
+          practica con los <a href="/#asignaturas">exámenes resueltos</a>.
+        </p>
+      </section>
+    </div>
+  </section>
+</Base>

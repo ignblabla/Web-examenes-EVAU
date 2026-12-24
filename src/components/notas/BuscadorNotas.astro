@@ -1,0 +1,380 @@
+---
+import { anios, areas, cursoDe, porNota, rutaNotas, titulaciones, ultimo, universidades } from "../../data/notas-corte"
+import ResultadoNota from "./ResultadoNota.astro"
+
+// Buscador de notas de corte. Al compilar lleva las 10 notas más altas del último curso; al usarlo
+// por primera vez, el script pide /notas-de-corte/datos.json y las cambia por los resultados. El
+// estado de los filtros se guarda en la URL. Sin JavaScript, el formulario no se muestra.
+const altas = porNota(titulaciones).slice(0, 10)
+---
+
+<form class="buscador" id="buscador" action={rutaNotas} method="get" role="search" aria-label="Buscar notas de corte" autocomplete="off">
+  <div class="buscador-campo buscador-campo--q">
+    <label for="f-q">Grado</label>
+    <input type="search" id="f-q" name="q" placeholder="Medicina, informática, ADE…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+  </div>
+  <div class="buscador-campo">
+    <label for="f-universidad">Universidad</label>
+    <select id="f-universidad" name="universidad">
+      <option value="">Todas</option>
+      {universidades.map((u) => <option value={u.slug}>{u.corto}</option>)}
+    </select>
+  </div>
+  <div class="buscador-campo">
+    <label for="f-area">Área</label>
+    <select id="f-area" name="area">
+      <option value="">Todas</option>
+      {areas.map((a) => <option value={a.slug}>{a.nombre}</option>)}
+    </select>
+  </div>
+  <div class="buscador-campo">
+    <label for="f-curso">Curso</label>
+    <select id="f-curso" name="curso">
+      {[...anios].reverse().map((anio) => <option value={anio}>{cursoDe(anio)}</option>)}
+    </select>
+  </div>
+  <div class="buscador-campo">
+    <label for="f-orden">Orden</label>
+    <select id="f-orden" name="orden">
+      <option value="nota">Nota, de mayor a menor</option>
+      <option value="nota-asc">Nota, de menor a mayor</option>
+      <option value="nombre">Nombre del grado</option>
+    </select>
+  </div>
+  <button type="button" class="exam-filter buscador-limpiar" id="f-limpiar">Limpiar filtros</button>
+</form>
+<noscript>
+  <p>
+    El buscador necesita JavaScript. Sin él, tienes todas las notas en la{" "}
+    <a href="#universidades">página de cada universidad</a> y en la <a href="#grados">de cada grado</a>.
+  </p>
+</noscript>
+
+<div id="resultados" class="resultados">
+  <p class="resultados-estado" id="resultados-estado" role="status" aria-live="polite">
+    Las 10 notas más altas de {cursoDe(ultimo)}
+  </p>
+  <p class="resultados-cabecera" aria-hidden="true">
+    <span>Titulación</span>
+    <span id="resultados-curso">{cursoDe(ultimo)}</span>
+    <span>Variación</span>
+  </p>
+  <ul class="resultados-lista" id="resultados-lista">
+    {altas.map((t) => <ResultadoNota t={t} />)}
+  </ul>
+  <div class="resultados-aviso" id="resultados-aviso" hidden>
+    <p></p>
+    <button type="button" class="exam-solutions-toggle"></button>
+  </div>
+  <button type="button" class="exam-filter" id="resultados-mas" hidden>Mostrar más</button>
+</div>
+<template id="plantilla-resultado"><ResultadoNota /></template>
+
+<script>
+  import { normalizar } from "../../data/notas-corte-nombres"
+
+  interface Datos {
+    anios: number[]
+    universidades: [string, string][]
+    areas: string[]
+    centros: string[]
+    grados: [string, string, string, string][]
+    filas: [number, number, number, number, number[]][]
+  }
+  interface Fila {
+    grado: string
+    pagina: string
+    nombrePagina: string
+    universidad: string
+    slug: string
+    centro: string
+    area: string
+    notas: number[]
+    palabras: string[]
+  }
+
+  const RUTA = "/notas-de-corte/"
+  const POR_PAGINA = 20
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const form = $<HTMLFormElement>("buscador")
+  const campos = {
+    q: $<HTMLInputElement>("f-q"),
+    universidad: $<HTMLSelectElement>("f-universidad"),
+    area: $<HTMLSelectElement>("f-area"),
+    curso: $<HTMLSelectElement>("f-curso"),
+    orden: $<HTMLSelectElement>("f-orden"),
+  }
+  type Clave = keyof typeof campos
+  const claves = Object.keys(campos) as Clave[]
+  const porDefecto = { q: "", universidad: "", area: "", curso: campos.curso.options[0].value, orden: "nota" }
+  const caja = $("resultados")
+  const estado = $("resultados-estado")
+  const lista = $("resultados-lista")
+  const aviso = $("resultados-aviso")
+  const avisoTexto = aviso.querySelector("p")!
+  const avisoBoton = aviso.querySelector("button")!
+  const mas = $<HTMLButtonElement>("resultados-mas")
+  const plantilla = $("plantilla-resultado") as unknown as HTMLTemplateElement
+
+  // ---------- Formato, igual que en src/data/notas-corte.ts ----------
+  const formato = (n: number) => (n / 1000).toFixed(3).replace(".", ",")
+  const cursoDe = (anio: number) => `${anio}/${anio + 1}`
+  // Un número negativo es un 5,000 con esa nota para el ciclo no preferente; 0, sin dato.
+  const valor = (n: number) => (n < 0 ? 5000 : n)
+
+  function elemento(etiqueta: string, clase: string, texto = "") {
+    const e = document.createElement(etiqueta)
+    if (clase) e.className = clase
+    e.textContent = texto
+    return e
+  }
+  function oculto(simbolo: string, texto: string) {
+    const s = elemento("span", "", simbolo)
+    s.setAttribute("aria-hidden", "true")
+    return [s, elemento("span", "visualmente-oculto", texto)]
+  }
+  function celdaNota(n: number) {
+    if (n === 0) {
+      const vacia = elemento("span", "nota nota--vacia")
+      vacia.append(...oculto("—", "sin dato"))
+      return [vacia]
+    }
+    const partes = [elemento("span", "nota", formato(valor(n)))]
+    if (n < 0) partes.push(elemento("span", "nota-np", `N.P. ${formato(-n)}`))
+    return partes
+  }
+  function celdaVariacion(notas: number[], i: number) {
+    const cambio = notas[i] && notas[i - 1] ? valor(notas[i]) - valor(notas[i - 1]) : null
+    const tipo = cambio === null ? "nd" : cambio > 0 ? "sube" : cambio < 0 ? "baja" : "igual"
+    const [simbolo, texto] = {
+      nd: ["—", "sin nota el curso anterior"],
+      sube: ["▲", "sube"],
+      baja: ["▼", "baja"],
+      igual: ["=", "sin cambios"],
+    }[tipo]
+    const span = elemento("span", `variacion variacion--${tipo}`)
+    span.append(...oculto(simbolo, texto))
+    if (cambio) span.append(`${cambio > 0 ? "+" : "−"}${formato(Math.abs(cambio))}`)
+    return span
+  }
+
+  // ---------- Datos: se piden una sola vez, al primer uso ----------
+  let anios: number[] = []
+  let promesa: Promise<Fila[]> | undefined
+  function cargar() {
+    promesa ??= fetch(`${RUTA}datos.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json() as Promise<Datos>
+      })
+      .then((d) => {
+        anios = d.anios
+        return d.filas.map(([g, u, c, a, notas]) => {
+          const [grado, pagina, nombrePagina, alias] = d.grados[g]
+          const [universidad, slug] = d.universidades[u]
+          return {
+            grado, pagina, nombrePagina, universidad, slug, notas,
+            centro: d.centros[c],
+            area: d.areas[a],
+            palabras: normalizar(`${grado} ${alias} ${universidad}`).split(/[^a-z0-9]+/).filter(Boolean),
+          }
+        })
+      })
+      .catch((error) => {
+        promesa = undefined
+        throw error
+      })
+    return promesa
+  }
+
+  // ---------- Filtros ----------
+  const vacias = new Set("grado grados doble en de del la las el los y e a universidad nota notas corte".split(" "))
+  // Cada palabra de la búsqueda tiene que ser el principio de alguna del grado o la universidad.
+  function coincide(f: Fila, buscadas: string[]) {
+    return buscadas.every((b) => f.palabras.some((p) => p.startsWith(b)))
+  }
+  const comparador = new Intl.Collator("es")
+  const leer = () => Object.fromEntries(claves.map((c) => [c, campos[c].value.trim()])) as Record<Clave, string>
+
+  function escribirUrl() {
+    const v = leer()
+    const p = new URLSearchParams()
+    for (const c of claves) if (v[c] !== porDefecto[c]) p.set(c, v[c])
+    const consulta = p.toString()
+    history.replaceState(history.state, "", `${location.pathname}${consulta ? `?${consulta}` : ""}${location.hash}`)
+  }
+  // Pasa los filtros de la URL al formulario; un valor que no existe se ignora. Dice si hay alguno.
+  function leerUrl() {
+    const p = new URLSearchParams(location.search)
+    let alguno = false
+    for (const c of claves) {
+      const v = p.get(c)
+      const campo = campos[c]
+      const valido = v !== null && (campo instanceof HTMLInputElement || [...campo.options].some((o) => o.value === v))
+      campo.value = valido ? v : porDefecto[c]
+      if (valido && v !== porDefecto[c]) alguno = true
+    }
+    return alguno
+  }
+
+  // ---------- Resultados ----------
+  let encontradas: Fila[] = []
+  let mostradas = 0
+  let turno = 0
+
+  function pintar(f: Fila, i: number) {
+    const li = (plantilla.content.cloneNode(true) as DocumentFragment).querySelector("li")!
+    const campo = (nombre: string) => li.querySelector<HTMLElement>(`[data-campo="${nombre}"]`)!
+    campo("grado").textContent = f.grado
+    campo("lugar").textContent = `${f.universidad} · ${f.centro}`
+    campo("nota").replaceChildren(...celdaNota(f.notas[i]))
+    campo("cambio").replaceChildren(celdaVariacion(f.notas, i))
+    // El histórico se escribe al desplegarlo.
+    li.querySelector("details")!.addEventListener(
+      "toggle",
+      () => {
+        campo("titulo").textContent = `Notas de corte de ${f.grado} (${f.universidad}) por curso`
+        const filas = f.notas.map((n, j) => {
+          const tr = document.createElement("tr")
+          const th = elemento("th", "", cursoDe(anios[j])) as HTMLTableCellElement
+          th.scope = "row"
+          const nota = document.createElement("td")
+          nota.append(...celdaNota(n))
+          const cambio = document.createElement("td")
+          cambio.append(celdaVariacion(f.notas, j))
+          tr.append(th, nota, cambio)
+          return tr
+        })
+        campo("historico").replaceChildren(...filas.reverse())
+        const enlace = (href: string, texto: string) => {
+          const a = elemento("a", "", texto) as HTMLAnchorElement
+          a.href = href
+          return a
+        }
+        campo("enlaces").replaceChildren(
+          ...(f.pagina ? [enlace(`${RUTA}${f.pagina}/`, `${f.nombrePagina} en todas las universidades`)] : []),
+          enlace(`${RUTA}${f.slug}/`, `Notas de la ${f.universidad}`),
+        )
+      },
+      { once: true },
+    )
+    return li
+  }
+
+  function mostrarMas(indice: number) {
+    const nuevas = encontradas.slice(mostradas, mostradas + POR_PAGINA).map((f) => pintar(f, indice))
+    lista.append(...nuevas)
+    mostradas += nuevas.length
+    const quedan = encontradas.length - mostradas
+    mas.hidden = quedan <= 0
+    mas.textContent = `Mostrar ${Math.min(quedan, POR_PAGINA)} más`
+    return nuevas[0]
+  }
+
+  function avisar(texto: string, boton: string, accion: () => void) {
+    avisoTexto.textContent = texto
+    avisoBoton.textContent = boton
+    avisoBoton.onclick = accion
+    aviso.hidden = false
+  }
+
+  async function buscar() {
+    const este = ++turno
+    if (!anios.length) {
+      caja.setAttribute("aria-busy", "true")
+      estado.textContent = "Cargando las notas…"
+    }
+    let filas: Fila[]
+    try {
+      filas = await cargar()
+    } catch {
+      if (este !== turno) return
+      caja.removeAttribute("aria-busy")
+      estado.textContent = "No se han podido cargar las notas."
+      lista.replaceChildren()
+      mas.hidden = true
+      avisar("Comprueba la conexión e inténtalo de nuevo. También puedes consultar la página de cada universidad, más abajo.", "Reintentar", buscar)
+      return
+    }
+    // Si mientras tanto han cambiado los filtros, manda la última búsqueda.
+    if (este !== turno) return
+    caja.removeAttribute("aria-busy")
+
+    const v = leer()
+    const anio = Number(v.curso)
+    const i = anios.indexOf(anio)
+    const buscadas = normalizar(v.q).split(/[^a-z0-9]+/).filter((b) => b && !vacias.has(b))
+    const candidatas = filas.filter(
+      (f) => (!v.universidad || f.slug === v.universidad) && (!v.area || f.area === v.area) && coincide(f, buscadas),
+    )
+    encontradas = candidatas.filter((f) => f.notas[i] !== 0)
+    const porNombre = (a: Fila, b: Fila) =>
+      comparador.compare(a.grado, b.grado) || comparador.compare(a.universidad, b.universidad) || comparador.compare(a.centro, b.centro)
+    const signo = v.orden === "nota-asc" ? 1 : -1
+    encontradas.sort((a, b) => (v.orden === "nombre" ? 0 : signo * (valor(a.notas[i]) - valor(b.notas[i]))) || porNombre(a, b))
+
+    const n = encontradas.length
+    const sinNota = candidatas.length - n
+    $("resultados-curso").textContent = cursoDe(anio)
+    estado.textContent =
+      (n === 0 ? `Sin resultados en ${cursoDe(anio)}.` : `${n} ${n === 1 ? "resultado" : "resultados"} en ${cursoDe(anio)}.`) +
+      (n > 0 && sinNota > 0
+        ? sinNota === 1 ? " Otra opción coincide, pero no tiene nota ese curso." : ` Otras ${sinNota} opciones coinciden, pero no tienen nota ese curso.`
+        : "")
+    aviso.hidden = true
+    if (n === 0 && sinNota > 0) {
+      // El curso con dato más cercano al elegido entre las que coinciden.
+      const otro = anios
+        .filter((_, j) => candidatas.some((f) => f.notas[j] !== 0))
+        .sort((a, b) => Math.abs(a - anio) - Math.abs(b - anio) || b - a)[0]
+      avisar(
+        `${sinNota === 1 ? "Hay una opción que coincide" : `Hay ${sinNota} opciones que coinciden`}, pero en otros cursos.`,
+        `Ver ${cursoDe(otro)}`,
+        () => {
+          campos.curso.value = String(otro)
+          cambio()
+          campos.curso.focus()
+        },
+      )
+    } else if (n === 0) {
+      avisar("Prueba con menos palabras, revisa cómo está escrito el grado o quita algún filtro.", "Limpiar filtros", limpiar)
+    }
+    lista.replaceChildren()
+    mostradas = 0
+    mostrarMas(i)
+    mas.onclick = () => mostrarMas(i)?.querySelector("summary")?.focus()
+  }
+
+  // ---------- Eventos ----------
+  let espera: number | undefined
+  function cambio() {
+    clearTimeout(espera)
+    caja.style.minHeight = ""
+    escribirUrl()
+    buscar()
+  }
+  function limpiar() {
+    for (const c of claves) campos[c].value = porDefecto[c]
+    cambio()
+    campos.q.focus()
+  }
+  campos.q.addEventListener("input", () => {
+    clearTimeout(espera)
+    espera = window.setTimeout(cambio, 180)
+  })
+  for (const c of claves) if (c !== "q") campos[c].addEventListener("change", cambio)
+  form.addEventListener("submit", (e) => {
+    e.preventDefault()
+    cambio()
+  })
+  $("f-limpiar").addEventListener("click", limpiar)
+  // Al entrar en el formulario se van pidiendo los datos, para que estén al escribir.
+  form.addEventListener("focusin", () => void cargar().catch(() => {}), { once: true })
+
+  if (leerUrl()) {
+    // Con filtros en la URL los resultados llegan solos: se reserva el alto que ya ocupa la lista
+    // para que no se mueva lo que hay debajo.
+    caja.style.minHeight = `${caja.offsetHeight}px`
+    buscar()
+  }
+</script>

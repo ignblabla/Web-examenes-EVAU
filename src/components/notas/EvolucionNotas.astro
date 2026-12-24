@@ -1,0 +1,116 @@
+---
+import { anios, conNota, cursoDe, formato, notaEn, porNota, ultimo, universidadesDe, type Titulacion } from "../../data/notas-corte"
+
+// Evolución de las notas de un grado: un panel por universidad, todos con la misma escala.
+// En cada uno, sus notas en verde sobre las de las demás en gris. Un año sin dato corta la línea.
+// Es SVG generado al compilar; los mismos números están en la tabla de debajo.
+interface Props {
+  lista: Titulacion[]
+  nombre: string
+}
+const { lista, nombre } = Astro.props
+
+const ancho = 160
+const alto = 112
+const margen = { izq: 20, der: 8, sup: 8, inf: 18 }
+const x = (i: number) => margen.izq + (i * (ancho - margen.izq - margen.der)) / (anios.length - 1)
+// La escala va de la nota más baja a la más alta del grado, en puntos enteros y con cuatro marcas:
+// de 11 a 14 en Medicina, de 5 a 14 en Ingeniería Informática. Siempre dentro de 5-14.
+const valoresTodos = lista.flatMap((t) => t.notas.flatMap((n) => (n ? [n.valor / 1000] : [])))
+const minimo = Math.floor(Math.min(...valoresTodos))
+const paso = Math.max(1, Math.ceil((Math.ceil(Math.max(...valoresTodos)) - minimo) / 3))
+const desde = Math.max(5, Math.min(minimo, 14 - 3 * paso))
+const marcasY = [0, 1, 2, 3].map((i) => desde + i * paso)
+const hasta = marcasY.at(-1)!
+const y = (valor: number) => margen.sup + ((hasta * 1000 - valor) * (alto - margen.sup - margen.inf)) / ((hasta - desde) * 1000)
+const r1 = (n: number) => Math.round(n * 10) / 10
+
+// Tramos de años seguidos con dato; uno de un solo año se dibuja como punto.
+function tramos(t: Titulacion) {
+  const lista: { i: number; valor: number }[][] = [[]]
+  t.notas.forEach((n, i) => {
+    if (n) lista.at(-1)!.push({ i, valor: n.valor })
+    else if (lista.at(-1)!.length) lista.push([])
+  })
+  return lista.filter((tramo) => tramo.length > 0)
+}
+const linea = (tramo: { i: number; valor: number }[]) =>
+  tramo.map((p, j) => `${j ? "L" : "M"}${r1(x(p.i))} ${r1(y(p.valor))}`).join("")
+const trazo = (t: Titulacion) => tramos(t).filter((tr) => tr.length > 1).map(linea).join("")
+const puntos = (t: Titulacion) => tramos(t).filter((tr) => tr.length === 1).map(([p]) => p)
+
+const contexto = lista.map(trazo).join("")
+const paneles = universidadesDe(lista).map((u) => {
+  const suyas = lista.filter((t) => t.universidad === u)
+  const actuales = porNota(conNota(suyas))
+  const valores = actuales.map((t) => notaEn(t, ultimo)!.valor)
+  const rango =
+    valores.length === 0
+      ? "sin nota este curso"
+      : valores[0] === valores.at(-1)
+        ? formato(valores[0])
+        : `de ${formato(valores.at(-1)!)} a ${formato(valores[0])}`
+  return { u, suyas, actuales, rango }
+})
+const marcasX = [0, Math.floor((anios.length - 1) / 2), anios.length - 1]
+---
+
+<figure class="evolucion">
+  <svg width="0" height="0" class="evolucion-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="evolucion-base">
+        {
+          marcasY.map((m) => (
+            <>
+              <line x1={margen.izq} x2={ancho - margen.der} y1={r1(y(m * 1000))} y2={r1(y(m * 1000))} class="evolucion-rejilla" />
+              <text x={margen.izq - 5} y={r1(y(m * 1000)) + 3.5} text-anchor="end" class="evolucion-eje">{m}</text>
+            </>
+          ))
+        }
+        {
+          marcasX.map((i, j) => (
+            <text x={r1(x(i))} y={alto - 4} text-anchor={j === 0 ? "start" : j === 1 ? "middle" : "end"} class="evolucion-eje">
+              {anios[i]}
+            </text>
+          ))
+        }
+        <path d={contexto} class="evolucion-contexto"></path>
+      </g>
+    </defs>
+  </svg>
+  <div class="evolucion-paneles">
+    {
+      paneles.map(({ u, suyas, actuales, rango }) => (
+        <div class="evolucion-panel">
+          <p>
+            <strong>{u.corto}</strong> <span>{rango}</span>
+          </p>
+          <svg
+            viewBox={`0 0 ${ancho} ${alto}`}
+            width={ancho}
+            height={alto}
+            role="img"
+            aria-label={`Evolución de la nota de corte de ${nombre} en la ${u.nombre} de ${anios[0]} a ${ultimo}. En ${cursoDe(ultimo)}: ${rango}. Los datos están en la tabla siguiente.`}
+          >
+            <use href="#evolucion-base" />
+            {suyas.map((t) => (
+              <>
+                <path d={trazo(t)} class="evolucion-linea" />
+                {puntos(t).map((p) => (
+                  <circle cx={r1(x(p.i))} cy={r1(y(p.valor))} r="2.5" class="evolucion-punto" />
+                ))}
+              </>
+            ))}
+            {actuales.map((t) => (
+              <circle cx={r1(x(anios.length - 1))} cy={r1(y(notaEn(t, ultimo)!.valor))} r="4" class="evolucion-punto evolucion-punto--final" />
+            ))}
+          </svg>
+        </div>
+      ))
+    }
+  </div>
+  <figcaption>
+    Nota para Bachillerato y ciclo preferente, de {cursoDe(anios[0])} a {cursoDe(ultimo)}. En verde, las
+    opciones de cada universidad; en gris, las del resto. Todos los paneles usan la misma escala, de {desde} a {hasta}.
+  </figcaption>
+</figure>

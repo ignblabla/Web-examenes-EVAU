@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from "astro"
+import NotasGrado from "../../components/notas/NotasGrado.astro"
+import NotasUniversidad from "../../components/notas/NotasUniversidad.astro"
+import { gradosConPagina, universidades } from "../../data/notas-corte"
+
+// Una página por universidad y otra por cada grado de src/data/notas-corte-grados.ts.
+export const getStaticPaths = (() => [
+  ...universidades.map((universidad) => ({ params: { pagina: universidad.slug }, props: { universidad, grado: undefined } })),
+  ...gradosConPagina.map((grado) => ({ params: { pagina: grado.slug }, props: { universidad: undefined, grado } })),
+]) satisfies GetStaticPaths
+
+const { universidad, grado } = Astro.props
+---
+
+{universidad && <NotasUniversidad universidad={universidad} />}
+{grado && <NotasGrado grado={grado} />}

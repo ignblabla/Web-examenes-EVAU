@@ -1,0 +1,13 @@
+---
+import { extraido, fuenteNotas } from "../../data/notas-corte"
+import { fechaLarga } from "../../data/fechas"
+
+// De dónde salen los datos y cuándo se descargaron. Va en la cabecera de todas las páginas.
+---
+
+<p class="fechas-meta">
+  <strong>Información obtenida del Portal de la Junta de Andalucía</strong>, en el
+  <a href={fuenteNotas} rel="noopener" target="_blank">buscador oficial de notas de corte</a>, el
+  <time datetime={extraido}>{fechaLarga(extraido)}</time>. Esta web no es oficial: antes de decidir,
+  comprueba el dato en la fuente.
+</p>

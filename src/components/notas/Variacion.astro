@@ -1,0 +1,19 @@
+---
+import { conSigno } from "../../data/notas-corte"
+
+// Diferencia con el curso anterior: flecha, signo y texto para lectores de pantalla, así que no
+// depende del color. null: falta la nota de alguno de los dos cursos.
+interface Props {
+  cambio: number | null
+}
+const { cambio } = Astro.props
+const tipo = cambio === null ? "nd" : cambio > 0 ? "sube" : cambio < 0 ? "baja" : "igual"
+const textos = { nd: "sin nota el curso anterior", sube: "sube", baja: "baja", igual: "sin cambios" }
+const flechas = { nd: "—", sube: "▲", baja: "▼", igual: "=" }
+---
+
+<span class={`variacion variacion--${tipo}`}>
+  <span aria-hidden="true">{flechas[tipo]}</span>
+  <span class="visualmente-oculto">{textos[tipo]}</span>
+  {cambio !== null && cambio !== 0 && conSigno(cambio)}
+</span>

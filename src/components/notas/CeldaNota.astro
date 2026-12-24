@@ -1,0 +1,23 @@
+---
+import { formato, type Nota } from "../../data/notas-corte"
+
+// Una nota: la de Bachillerato y ciclo preferente y, si la hubo, la del ciclo no preferente.
+interface Props {
+  nota: Nota | null
+}
+const { nota } = Astro.props
+---
+
+{
+  nota ? (
+    <>
+      <span class="nota">{formato(nota.valor)}</span>
+      {nota.noPreferente !== null && <span class="nota-np">N.P. {formato(nota.noPreferente)}</span>}
+    </>
+  ) : (
+    <span class="nota nota--vacia">
+      <span aria-hidden="true">—</span>
+      <span class="visualmente-oculto">sin dato</span>
+    </span>
+  )
+}

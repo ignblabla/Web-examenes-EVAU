@@ -1,0 +1,84 @@
+---
+import { anios, conSigno, cursoDe, formato, notaEn, resumen, ultimo, type Titulacion } from "../../data/notas-corte"
+
+// Resumen de una página de universidad o de grado, calculado con sus propias notas.
+interface Props {
+  lista: Titulacion[]
+  // Cómo se nombra cada titulación en esta página.
+  nombrar: (t: Titulacion) => string
+}
+const { lista, nombrar } = Astro.props
+const r = resumen(lista)
+const previo = cursoDe(ultimo - 1)
+const paso = (t: Titulacion) =>
+  `de ${formato(notaEn(t, ultimo - 1)!.valor)} a ${formato(notaEn(t, ultimo)!.valor)}`
+const unidad = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`
+
+function tendencia({ total, suben, bajan, iguales }: typeof r.curso, desde: string) {
+  if (total === 0) return ""
+  if (iguales === total) return `Frente a ${desde}, ninguna nota ha cambiado.`
+  if (total > 1 && suben === total) return `Frente a ${desde}, suben las ${total} notas comparables.`
+  if (total > 1 && bajan === total) return `Frente a ${desde}, bajan las ${total} notas comparables.`
+  const partes = [
+    suben > 0 && unidad(suben, "sube", "suben"),
+    bajan > 0 && unidad(bajan, "baja", "bajan"),
+    iguales > 0 && unidad(iguales, "sigue igual", "siguen igual"),
+  ].filter(Boolean) as string[]
+  const texto = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} y ${partes.at(-1)}` : partes[0]
+  return `Frente a ${desde}, de ${unidad(total, "nota comparable", "notas comparables")}, ${texto}.`
+}
+const todasIguales = r.alta && notaEn(r.alta, ultimo)!.valor === r.minima
+---
+
+<dl class="notas-resumen">
+  {
+    todasIguales ? (
+      <div>
+        <dt>Nota de {cursoDe(ultimo)}</dt>
+        <dd><strong>{formato(r.minima)}</strong> en todas las opciones ({r.actuales.length})</dd>
+      </div>
+    ) : (
+      <>
+        <div>
+          <dt>Nota más alta</dt>
+          <dd><strong>{formato(notaEn(r.alta, ultimo)!.valor)}</strong> {nombrar(r.alta)}</dd>
+        </div>
+        <div>
+          <dt>Nota más baja</dt>
+          <dd>
+            <strong>{formato(r.minima)}</strong>{" "}
+            {r.enMinima.length === 1 ? nombrar(r.enMinima[0]) : `en ${r.enMinima.length} de las ${r.actuales.length} opciones`}
+          </dd>
+        </div>
+      </>
+    )
+  }
+  {
+    r.subida && (
+      <div>
+        <dt>Mayor subida</dt>
+        <dd><strong>{conSigno(r.subida.cambio)}</strong> {nombrar(r.subida.t)} ({paso(r.subida.t)})</dd>
+      </div>
+    )
+  }
+  {
+    r.bajada && (
+      <div>
+        <dt>Mayor bajada</dt>
+        <dd><strong>{conSigno(r.bajada.cambio)}</strong> {nombrar(r.bajada.t)} ({paso(r.bajada.t)})</dd>
+      </div>
+    )
+  }
+  <div>
+    <dt>Tendencia</dt>
+    <dd>{tendencia(r.curso, previo)} {tendencia(r.largo, cursoDe(r.antes))}</dd>
+  </div>
+  {
+    r.record.valor > 5000 && (
+      <div>
+        <dt>Máximo desde {anios[0]}</dt>
+        <dd><strong>{formato(r.record.valor)}</strong> {nombrar(r.record.t)}, en {cursoDe(r.record.anio)}</dd>
+      </div>
+    )
+  }
+</dl>

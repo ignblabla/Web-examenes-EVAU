@@ -4248,3 +4248,609 @@ footer {
 .curso-links--hero {
   margin: 22px 0 0;
 }
+
+/* ---------- Notas de corte ---------- */
+
+/* Lo primero es el buscador o la tabla: menos aire que en los exámenes entre la cabecera y ellos. */
+.notas-hero .container {
+  padding-bottom: 48px;
+}
+
+.notas-hero .hero-lead {
+  margin: 24px 0;
+}
+
+.notas-hero + .exam-body .curso-section:first-child {
+  margin-top: 0;
+  padding-top: 40px;
+}
+
+/* Buscador: en móvil, el grado en una fila y los filtros de dos en dos; en escritorio, en una. */
+.buscador {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  align-items: end;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.buscador-campo--q {
+  grid-column: 1 / -1;
+}
+
+.buscador-campo label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 16 px para que iOS no amplíe la página al entrar en el campo. */
+.buscador-campo input,
+.buscador-campo select {
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #7d8884;
+  border-radius: 0;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+
+.buscador-campo input::placeholder {
+  color: #66736f;
+  opacity: 1;
+}
+
+.buscador-campo input:focus-visible,
+.buscador-campo select:focus-visible,
+.resultado summary:focus-visible,
+.tabla-notas:focus-visible,
+.notas-grados a:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.buscador-limpiar {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.resultados {
+  margin-top: 22px;
+}
+
+.resultados[aria-busy="true"] .resultados-lista {
+  opacity: 0.45;
+}
+
+.curso-section .resultados-estado {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.resultados-cabecera,
+.resultado summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 92px 14px;
+  gap: 4px 14px;
+}
+
+.curso-section .resultados-cabecera {
+  max-width: none;
+  margin: 0;
+  padding: 0 14px 8px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.resultados-cabecera span:nth-child(n + 2),
+.resultado-nota,
+.resultado-cambio {
+  text-align: right;
+}
+
+.resultados-lista {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.resultado {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.resultado summary {
+  align-items: center;
+  padding: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.resultado summary::-webkit-details-marker {
+  display: none;
+}
+
+.resultado summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 1.7px solid currentColor;
+  border-bottom: 1.7px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.resultado details[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.resultado summary:hover strong {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.resultado-nombre strong,
+.resultado-nombre span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.resultado-nombre strong {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.resultado-nombre span {
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.nota {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.resultado-nota .nota {
+  font-size: 18px;
+}
+
+.nota--vacia {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+/* Dato secundario debajo de la nota: ciclo no preferente o curso del máximo. */
+.nota-np {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* La flecha, el signo y el texto oculto dicen lo mismo que el color. */
+.variacion {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.variacion > [aria-hidden] {
+  font-size: 10px;
+}
+
+.variacion--sube {
+  color: var(--teal);
+}
+
+.variacion--baja {
+  color: var(--coral-text);
+}
+
+.variacion--igual,
+.variacion--nd {
+  color: var(--ink-soft);
+}
+
+.resultado-historico {
+  padding: 4px 14px 20px;
+}
+
+.resultado-historico table {
+  width: 100%;
+  max-width: 460px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.resultado-historico caption {
+  padding: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-align: left;
+}
+
+.resultado-historico th,
+.resultado-historico td {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.resultado-historico th:first-child {
+  text-align: left;
+}
+
+.resultado-historico thead th {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.curso-section .resultado-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+
+.resultados-aviso {
+  padding: 18px 20px;
+  border-left: 4px solid var(--teal);
+  background: var(--paper);
+}
+
+/* Resumen de una universidad o de un grado. */
+.notas-resumen {
+  margin: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.notas-resumen div {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.5;
+}
+
+.notas-resumen dt {
+  font-weight: 700;
+}
+
+.notas-resumen dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.notas-resumen dd strong {
+  margin-right: 4px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.notas-indice {
+  margin-top: 24px;
+}
+
+/* Tablas de notas: las de las convocatorias, con la primera columna fija al desplazar. */
+/* relative: el texto oculto de las celdas (absolute) se queda dentro de la caja que se desplaza. */
+.tabla-notas {
+  position: relative;
+}
+
+/* separate: con collapse, las celdas fijas pierden el borde al desplazar. */
+.tabla-notas table {
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.tabla-notas--corta table {
+  min-width: 0;
+}
+
+.tabla-notas caption {
+  padding: 14px 20px 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* El título se queda a la vista aunque la tabla se desplace. */
+.tabla-notas caption span {
+  position: sticky;
+  left: 20px;
+  display: inline-block;
+  max-width: calc(100vw - 72px);
+}
+
+.tabla-notas th,
+.tabla-notas td {
+  padding: 12px 10px;
+}
+
+.tabla-notas thead th {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+}
+
+.tabla-notas tbody th[scope="row"],
+.tabla-notas thead th:first-child {
+  position: sticky;
+  left: 0;
+  width: 300px;
+  min-width: 240px;
+  background: var(--paper);
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.tabla-notas tbody th[scope="row"] span {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.tabla-notas tbody th[scope="row"] .tabla-variante {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tabla-notas tbody td:nth-child(n + 4) .nota,
+.tabla-notas--historico tbody td .nota {
+  font-weight: 400;
+}
+
+.tabla-notas--historico tbody td:nth-child(2) .nota {
+  font-weight: 700;
+}
+
+.tabla-notas--historico table {
+  min-width: 1500px;
+}
+
+.tabla-notas--historico tbody th[scope="row"],
+.tabla-notas--historico thead th:first-child {
+  width: 220px;
+  min-width: 200px;
+}
+
+.curso-section .notas-leyenda {
+  max-width: 82ch;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.notas-area + .notas-area {
+  margin-top: 48px;
+}
+
+.notas-pie {
+  margin-top: 24px;
+}
+
+/* Lista de grados con página propia. */
+.notas-grados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 0 24px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notas-grados li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.notas-grados a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.notas-grados a:hover {
+  color: var(--teal);
+}
+
+.notas-grados span {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Evolución de un grado: un panel por universidad. */
+.evolucion {
+  margin: 0 0 28px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.evolucion-defs {
+  position: absolute;
+}
+
+.evolucion-paneles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 22px 18px;
+}
+
+.curso-section .evolucion-panel p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.evolucion-panel p strong {
+  color: var(--ink);
+}
+
+.evolucion-panel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.evolucion-rejilla {
+  stroke: var(--line);
+  stroke-width: 0.7;
+}
+
+.evolucion-eje {
+  fill: var(--ink-soft);
+  font-size: 10px;
+}
+
+.evolucion-contexto,
+.evolucion-linea {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.evolucion-contexto {
+  stroke: #c6c8c0;
+  stroke-width: 0.9;
+}
+
+.evolucion-linea {
+  stroke: var(--teal);
+  stroke-width: 1.7;
+}
+
+.evolucion-punto {
+  fill: var(--teal);
+}
+
+.evolucion-punto--final {
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+
+.evolucion figcaption {
+  max-width: 82ch;
+  margin-top: 18px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  /* La variación pasa debajo de la nota para dejar sitio al nombre. */
+  .resultados-cabecera,
+  .resultado summary {
+    grid-template-columns: minmax(0, 1fr) auto 12px;
+    column-gap: 12px;
+  }
+
+  .resultados-cabecera span:last-child {
+    display: none;
+  }
+
+  .resultado-nombre {
+    grid-row: 1 / 3;
+  }
+
+  .resultado-nota {
+    align-self: end;
+  }
+
+  .resultado-cambio {
+    grid-area: 2 / 2;
+    align-self: start;
+  }
+
+  .resultado summary::after {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+
+  .notas-resumen div {
+    grid-template-columns: 1fr;
+  }
+
+  .tabla-notas tbody th[scope="row"],
+  .tabla-notas thead th:first-child,
+  .tabla-notas--historico tbody th[scope="row"],
+  .tabla-notas--historico thead th:first-child {
+    width: 150px;
+    min-width: 150px;
+    padding-left: 14px;
+    font-size: 13px;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .tabla-notas--corta tbody th[scope="row"],
+  .tabla-notas--corta thead th:first-child {
+    width: auto;
+  }
+
+  .tabla-notas caption {
+    padding: 4px 14px;
+  }
+
+  .tabla-notas caption span {
+    left: 14px;
+    max-width: calc(100vw - 62px);
+  }
+
+  .notas-hero .container {
+    padding-top: 32px;
+    padding-bottom: 28px;
+  }
+
+  .notas-hero .breadcrumb,
+  .notas-hero .eyebrow {
+    margin-bottom: 20px;
+  }
+
+  .notas-hero .hero-lead {
+    margin: 18px 0;
+  }
+
+  .notas-hero + .exam-body .curso-section:first-child {
+    padding-top: 28px;
+  }
+
+  .evolucion {
+    padding: 16px 12px;
+  }
+
+  .evolucion-paneles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 10px;
+  }
+}
+
+@media (min-width: 900px) {
+  .buscador {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

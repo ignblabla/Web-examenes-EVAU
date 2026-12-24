@@ -1,0 +1,172 @@
+---
+import {
+  anios, areas, conNota, cursoDe, deGrado, deUniversidad, elegir, extraido, formato, fuenteNotas, gradosConPagina,
+  notaEn, porNota, resumen, rutaBuscador, rutaGrado, rutaNotas, rutaUniversidad, ultimo, universidades, variacion,
+  type Universidad,
+} from "../../data/notas-corte"
+import { editor, migas, referenciaEditor, referenciaWeb } from "../../data/sitio"
+import Base from "../../layouts/Base.astro"
+import EnlacesRelacionados, { type Enlace } from "../EnlacesRelacionados.astro"
+import CeldaNota from "./CeldaNota.astro"
+import FuenteNotas from "./FuenteNotas.astro"
+import LeyendaNotas from "./LeyendaNotas.astro"
+import ResumenNotas from "./ResumenNotas.astro"
+import Variacion from "./Variacion.astro"
+
+// Todas las titulaciones de una universidad en el último curso, con las notas de los últimos cinco.
+interface Props {
+  universidad: Universidad
+}
+const { universidad: u } = Astro.props
+const lista = conNota(deUniversidad(u))
+const r = resumen(lista)
+const alta = notaEn(r.alta, ultimo)!.valor
+const curso = cursoDe(ultimo)
+const cinco = anios.slice(-5).reverse()
+const grupos = areas
+  .map((area) => ({ area, filas: porNota(lista.filter((t) => t.area === area)) }))
+  .filter((g) => g.filas.length > 0)
+
+const titulo = elegir(
+  [
+    `Notas de corte de la ${u.nombre} ${curso} y anteriores`,
+    `Notas de corte de la ${u.nombre} ${curso}`,
+    `Notas de corte ${u.nombre} ${curso}`,
+  ],
+  30,
+  60,
+)
+const descripcion = elegir(
+  [
+    `Notas de corte de la ${u.nombre} en ${curso}: ${lista.length} opciones, de ${formato(r.minima)} a ${formato(alta)}. Cada grado, con las notas de los últimos cinco cursos.`,
+    `Notas de corte de la ${u.nombre} en ${curso}: ${lista.length} opciones, de ${formato(r.minima)} a ${formato(alta)}, con los últimos cinco cursos.`,
+  ],
+  120,
+  160,
+)
+const encima = lista.filter((t) => notaEn(t, ultimo)!.valor > 5000).length
+const url = new URL(Astro.url.pathname, Astro.site).href
+
+const conGrados = gradosConPagina.filter((g) => deGrado(g).some((t) => t.universidad === u && notaEn(t, ultimo)))
+const otras: Enlace[] = universidades
+  .filter((x) => x !== u)
+  .map((x) => ({ etiqueta: "Notas de corte", texto: x.nombre, href: rutaUniversidad(x) }))
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    editor(Astro.site),
+    {
+      "@type": "CollectionPage",
+      "@id": url,
+      name: titulo,
+      description: descripcion,
+      url,
+      inLanguage: "es",
+      dateModified: extraido,
+      isPartOf: referenciaWeb(Astro.site),
+      publisher: referenciaEditor(Astro.site),
+      isBasedOn: fuenteNotas,
+      about: { "@type": "CollegeOrUniversity", name: u.nombre },
+    },
+    migas(Astro.site, [
+      { nombre: "Notas de corte", ruta: rutaNotas },
+      { nombre: u.nombre, ruta: rutaUniversidad(u) },
+    ]),
+  ],
+}
+---
+
+<Base title={titulo} description={descripcion} jsonLd={jsonLd} image="/og/notas-de-corte.png" modified={extraido}>
+  <section class="hero exam-hero notas-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta">
+        <a href="/">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <a href={rutaNotas}>Notas de corte</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{u.nombre}</span>
+      </nav>
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Notas de corte · Curso {curso}
+      </div>
+      <h1>
+        Notas de corte de la
+        <br />
+        <em>{u.nombre}</em>
+      </h1>
+      <p class="hero-lead">
+        En {curso} hay {lista.length} opciones con nota en la {u.nombre}, contando cada centro y cada grupo por
+        separado: {encima} están por encima de 5,000 y la más alta es {r.alta.grado}, con {formato(alta)}.
+      </p>
+      <FuenteNotas />
+    </div>
+  </section>
+
+  <section class="exam-body">
+    <div class="container">
+      <section class="curso-section" aria-labelledby="resumen">
+        <h2 id="resumen">El curso {curso}, en resumen</h2>
+        <ResumenNotas lista={deUniversidad(u)} nombrar={(t) => t.grado} />
+        <p class="curso-links notas-indice">
+          {grupos.map((g) => <a href={`#${g.area.slug}`}>{g.area.nombre} ({g.filas.length})</a>)}
+        </p>
+      </section>
+
+      {
+        grupos.map((g) => (
+          <section class="curso-section notas-area" aria-labelledby={g.area.slug}>
+            <h2 id={g.area.slug}>{g.area.nombre}</h2>
+            <div class="tabla-convocatorias tabla-notas" tabindex="0" role="region" aria-labelledby={`tabla-${g.area.slug}`}>
+              <table>
+                <caption id={`tabla-${g.area.slug}`}><span>{g.area.nombre} en la {u.nombre}: notas de los últimos cinco cursos, de mayor a menor en {curso}</span></caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Titulación y centro</th>
+                    <th scope="col">{cursoDe(cinco[0])}</th>
+                    <th scope="col">Variación</th>
+                    {cinco.slice(1).map((anio) => <th scope="col">{cursoDe(anio)}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {g.filas.map((t) => (
+                    <tr>
+                      <th scope="row">
+                        {t.pagina ? <a href={rutaGrado(t.pagina)}>{t.grado}</a> : <strong>{t.grado}</strong>}
+                        <span>{t.centro}</span>
+                      </th>
+                      <td><CeldaNota nota={notaEn(t, cinco[0])} /></td>
+                      <td><Variacion cambio={variacion(t)} /></td>
+                      {cinco.slice(1).map((anio) => <td><CeldaNota nota={notaEn(t, anio)} /></td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ))
+      }
+      <div class="curso-section notas-pie">
+        <LeyendaNotas />
+        <p>
+          ¿Buscas un curso anterior a {cursoDe(cinco.at(-1)!)}? Está en el{" "}
+          <a href={rutaBuscador({ universidad: u.slug })}>buscador, filtrado por la {u.nombre}</a>.
+        </p>
+      </div>
+
+      <section class="curso-section" aria-labelledby="comparar">
+        <h2 id="comparar">Compara con otras universidades</h2>
+        <p>
+          Estos {conGrados.length} grados de la {u.nombre} se imparten también en otras universidades andaluzas.
+          En su página tienes la comparativa y el histórico desde {anios[0]}.
+        </p>
+        <ul class="notas-grados">
+          {conGrados.map((g) => <li><a href={rutaGrado(g)}>{g.nombre}</a></li>)}
+        </ul>
+      </section>
+
+      <EnlacesRelacionados id="otras-universidades" titulo="Otras universidades" enlaces={otras} />
+    </div>
+  </section>
+</Base>
