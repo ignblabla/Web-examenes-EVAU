@@ -4,6 +4,7 @@
 // Uso: npm run seo  (compila y verifica)  ·  node scripts/verificar-seo.mjs [carpeta]
 import fs from "node:fs"
 import path from "node:path"
+import { gzipSync } from "node:zlib"
 import { sinSitemap } from "../src/data/sin-sitemap.mjs"
 
 const dist = process.argv[2] ?? "dist"
@@ -72,7 +73,7 @@ const enSitemap = new Set(
 )
 
 function enlaceExiste(href) {
-  const ruta = href.split("#")[0]
+  const ruta = href.split(/[?#]/)[0]
   if (!ruta) return true
   const archivo = path.join(dist, ruta)
   if (fs.existsSync(archivo) && fs.statSync(archivo).isFile()) return true
@@ -147,7 +148,7 @@ for (const { ruta, html } of paginas) {
   // Enlaces internos
   for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) {
     if (!enlaceExiste(href)) aviso(`enlace roto: ${href}`)
-    const destino = href.split("#")[0]
+    const destino = href.split(/[?#]/)[0]
     if (destino && destino !== ruta) entrantes.set(destino, (entrantes.get(destino) ?? 0) + 1)
   }
 
@@ -168,6 +169,35 @@ for (const { ruta, html } of paginas) {
     if (!html.includes('<h2 class="official-block')) aviso("bloques del examen sin H2")
     if (!html.includes('id="sigue-practicando"')) aviso("sin enlaces relacionados")
   }
+}
+
+// Notas de corte: que estén todas las páginas y que ninguna pierda la fuente, la fecha de
+// extracción, el formato de las notas (coma y tres decimales) o la accesibilidad de las tablas.
+const datosNotas = JSON.parse(fs.readFileSync("src/data/notas-de-corte.json", "utf8"))
+const deNotas = paginas.filter((p) => p.ruta.startsWith("/notas-de-corte/"))
+const universidadesNotas = deNotas.filter((p) => p.ruta.startsWith("/notas-de-corte/universidad-"))
+if (!deNotas.some((p) => p.ruta === "/notas-de-corte/")) problemas.push("/notas-de-corte/: no existe")
+if (universidadesNotas.length !== 9)
+  problemas.push(`/notas-de-corte/: ${universidadesNotas.length} páginas de universidad en lugar de 9`)
+for (const { ruta, html } of deNotas) {
+  const aviso = (texto) => problemas.push(`${ruta}: ${texto}`)
+  if (!html.includes("Información obtenida del Portal de la Junta de Andalucía")) aviso("sin la fuente de los datos")
+  if (!html.includes("g_not_cor_anteriores_top.php")) aviso("sin enlace al buscador oficial")
+  if (!html.includes(`<time datetime="${datosNotas.extraido}">`)) aviso("sin la fecha de extracción")
+  if (!sitemap.includes(`${ruta}</loc><lastmod>${datosNotas.extraido}`)) aviso("lastmod distinto de la fecha de los datos")
+  for (const [, nota] of html.matchAll(/<span class="nota">([^<]*)</g))
+    if (!/^(?:[5-9]|1[0-4]),\d{3}$/.test(nota.trim())) aviso(`nota con formato incorrecto: ${nota}`)
+  // Las tablas de la plantilla del buscador están vacías hasta que se usa.
+  for (const [tabla] of html.replace(/<template[\s\S]*?<\/template>/g, "").matchAll(/<table[\s\S]*?<\/table>/g)) {
+    if (!/<caption[^>]*>\s*\S/.test(tabla)) aviso("tabla sin caption")
+    if (/<th(?![^>]* scope=)[\s>]/.test(tabla)) aviso("th sin scope")
+  }
+}
+const buscadorNotas = path.join(dist, "notas-de-corte/datos.json")
+if (!fs.existsSync(buscadorNotas)) problemas.push("/notas-de-corte/datos.json: no existe")
+else {
+  const kb = gzipSync(fs.readFileSync(buscadorNotas)).length / 1024
+  if (kb >= 60) problemas.push(`/notas-de-corte/datos.json: ${kb.toFixed(1)} KB con gzip (máximo 60)`)
 }
 
 for (const [title, rutas] of titulos)
