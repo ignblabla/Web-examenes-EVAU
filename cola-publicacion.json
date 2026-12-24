@@ -398,18 +398,18 @@
       "anio": 2025,
       "convocatoria": "reserva-1",
       "archivo": "src/content/examenes/ingles/2025/reserva-1.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-24",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-24T10:01:11+01:00"
     },
     {
       "asignatura": "frances",
       "anio": 2025,
       "convocatoria": "reserva-1",
       "archivo": "src/content/examenes/frances/2025/reserva-1.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-24",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-24T10:01:11+01:00"
     },
     {
       "asignatura": "matematicas-ii",
