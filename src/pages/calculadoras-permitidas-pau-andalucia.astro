@@ -230,6 +230,12 @@ const columnas = [
         <strong>Valoración orientativa nuestra a partir de los datos del fabricante. La Junta no publica
         una lista de modelos.</strong>
       </p>
+      <p>
+        «{valoraciones.ecuaciones}» se basa en la nota de noviembre de 2026, que excluye las calculadoras
+        que resuelven ecuaciones. El documento de material que enlaza ahora la Junta, del 1 de diciembre,
+        no recoge esa exclusión (<a href="#ecuaciones">qué dice cada documento</a>), pero lo más seguro
+        sigue siendo llevar una que no las resuelva.
+      </p>
       <form class="buscador modelos-filtro" id="modelos-filtro" role="search" aria-label="Buscar un modelo en la tabla" autocomplete="off">
         <div class="buscador-campo buscador-campo--q">
           <label for="modelo">Tu modelo</label>
@@ -274,6 +280,7 @@ const columnas = [
                   ))}
                   <td role="cell" class="modelo-valoracion">
                     <strong class={`valoracion valoracion--${m.valoracion}`}>{valoraciones[m.valoracion]}</strong>
+                    {m.duda && <span><strong>Duda:</strong> {m.duda}</span>}
                     <span>{m.motivo}</span>
                   </td>
                 </tr>
@@ -288,12 +295,12 @@ const columnas = [
           duda de las memorias numéricas.
         </li>
         <li>
-          <strong>{valoraciones.consulta}:</strong> no resuelve ecuaciones, pero tiene otra función y la
-          nota no aclara si es avanzada.
+          <strong>{valoraciones.consulta}:</strong> no resuelve ecuaciones, pero tiene alguna función que la
+          nota no deja clara. En cada modelo decimos cuál.
         </li>
         <li>
-          <strong>{valoraciones.ecuaciones}:</strong> resuelve ecuaciones. Los demás documentos no
-          hablan de ellas; lo explicamos justo debajo.
+          <strong>{valoraciones.ecuaciones}:</strong> resuelve ecuaciones, y la nota las
+          excluye.
         </li>
         <li>
           <strong>{valoraciones.no}:</strong> es gráfica o programable, o transmite datos.

@@ -229,6 +229,7 @@ else {
   for (const [fila, nombre] of filas) {
     if (!/href="https:\/\/(www\.edu-casio\.es|hpcalcs\.com|education\.ti\.com)\//.test(fila)) aviso(`${nombre}: sin fuente del fabricante`)
     if (!/class="valoracion valoracion--(cumple|consulta|ecuaciones|no)"/.test(fila)) aviso(`${nombre}: sin valoración`)
+    if (fila.includes("valoracion--consulta") && !fila.includes("<strong>Duda:</strong>")) aviso(`${nombre}: sin decir qué función genera la duda`)
   }
 }
 

@@ -213,6 +213,8 @@ export interface Modelo {
   otras: string
   valoracion: keyof typeof valoraciones
   motivo: string
+  // Solo en "consulta", y obligatorio: las funciones concretas que generan la duda.
+  duda?: string
   // Solo webs y manuales del fabricante, consultados el día de `calculadoras.actualizado`.
   fuentes: { nombre: string; url: string }[]
 }
@@ -255,7 +257,8 @@ export const modelos: Modelo[] = [
     ecuaciones: "No",
     otras: "Tabla de valores de una función",
     valoracion: "consulta",
-    motivo: "La nota no aclara si una tabla de funciones es una función avanzada.",
+    duda: "la tabla de valores de una función.",
+    motivo: "La nota excluye «otros cálculos más complejos» y no dice cuáles son.",
     fuentes: [
       { nombre: "Guía (PDF)", url: `${guias}/2019/12/fx-82-85-95-350ES-PLUS-Gu%C2%B0a-del-usuario.pdf` },
     ],
@@ -270,7 +273,8 @@ export const modelos: Modelo[] = [
     ecuaciones: "No",
     otras: "Tabla de valores de una o dos funciones. Modo Verificar: dice si una igualdad o desigualdad es cierta",
     valoracion: "consulta",
-    motivo: "La nota no aclara si la tabla de funciones o el modo Verificar son funciones avanzadas.",
+    duda: "la tabla de valores de funciones y el modo Verificar, que comprueba igualdades y desigualdades.",
+    motivo: "La nota excluye «otros cálculos más complejos» y no dice cuáles son.",
     fuentes: [{ nombre: "Guía (PDF)", url: `${guias}/2020/01/fx-85-82-350spxii_guia.pdf` }],
   },
   {
@@ -286,7 +290,8 @@ export const modelos: Modelo[] = [
     ecuaciones: "No, según el certificado de Casio",
     otras: "Tabla de valores, registro de f(x) y g(x), Verificar y «Recta real» (representa en una recta hasta tres ecuaciones o inecuaciones)",
     valoracion: "consulta",
-    motivo: "La nota no aclara si el código QR, la tabla o la «Recta real» entran en lo excluido.",
+    duda: "la tabla de valores, el registro de f(x) y g(x), Verificar, la «Recta real» y el código QR.",
+    motivo: "La nota excluye «otros cálculos más complejos» sin decir cuáles son, y no menciona los códigos QR.",
     fuentes: [
       { nombre: "Guía (PDF)", url: `${guias}/2024/10/Guia-del-usuario-fx-82sp-cw-fx-85sp-cw.pdf` },
       { nombre: "Certificado (PDF)", url: `${guias}/2023/09/certificado_calculadora-82-85SPCW.pdf` },
@@ -421,4 +426,6 @@ export const modelos: Modelo[] = [
 ]
 
 export const totalModelos = modelos.flatMap((m) => m.modelos).length
+for (const m of modelos)
+  if ((m.valoracion === "consulta") !== Boolean(m.duda)) throw new Error(`Calculadoras: revisa la duda de ${m.modelos.join(" y ")}`)
 if (totalModelos > 20) throw new Error(`Calculadoras: ${totalModelos} modelos (máximo 20)`)
