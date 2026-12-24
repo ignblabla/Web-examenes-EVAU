@@ -200,6 +200,38 @@ else {
   if (kb >= 60) problemas.push(`/notas-de-corte/datos.json: ${kb.toFixed(1)} KB con gzip (máximo 60)`)
 }
 
+// Calculadoras permitidas: que no pierda el aviso, las fuentes de cada modelo ni la accesibilidad de
+// las tablas, y que ningún texto presente un modelo como autorizado (la Junta no publica una lista).
+const calculadoras = paginas.find((p) => p.ruta === "/calculadoras-permitidas-pau-andalucia/")
+if (!calculadoras) problemas.push("/calculadoras-permitidas-pau-andalucia/: no existe")
+else {
+  const { ruta, html } = calculadoras
+  const aviso = (texto) => problemas.push(`${ruta}: ${texto}`)
+  const texto = html.replace(/<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g, " ").replace(/\s+/g, " ")
+  if (!texto.includes("Valoración orientativa nuestra a partir de los datos del fabricante. La Junta no publica una lista de modelos"))
+    aviso("sin el aviso de valoración orientativa")
+  for (const frase of [/modelos? autorizad/i, /lista oficial/i, /100\s?% permitid/i])
+    if (frase.test(texto)) aviso(`frase no permitida: ${frase}`)
+  for (const pdf of ["NotaInformativa_UsoCalculadoras.pdf", "Material_Permitido_Final_27_28.pdf", "BOJA25-242-00024-16784-01_00330382.pdf"])
+    if (!html.includes(pdf)) aviso(`sin enlace a ${pdf}`)
+  const revisado = html.match(/article:modified_time" content="(\d{4}-\d{2}-\d{2})/)?.[1]
+  if (!revisado || !sitemap.includes(`${ruta}</loc><lastmod>${revisado}`)) aviso("lastmod distinto de la fecha de la página")
+  const tablas = [...html.matchAll(/<table[\s\S]*?<\/table>/g)].map(([t]) => t)
+  if (tablas.length !== 2) aviso(`${tablas.length} tablas en lugar de 2`)
+  for (const tabla of tablas) {
+    if (!/<caption[^>]*>\s*\S/.test(tabla)) aviso("tabla sin caption")
+    if (/<th(?![^>]* scope=)[\s>]/.test(tabla)) aviso("th sin scope")
+  }
+  if ((html.match(/class="si-no si-no--si"/g) ?? []).length !== 9) aviso("no hay 9 asignaturas con calculadora")
+  const filas = [...html.matchAll(/<tr[^>]* data-modelo="([^"]*)"[\s\S]*?<\/tr>/g)]
+  const modelos = filas.flatMap(([, m]) => m.split("|"))
+  if (modelos.length < 12 || modelos.length > 20) aviso(`${modelos.length} modelos (entre 12 y 20)`)
+  for (const [fila, nombre] of filas) {
+    if (!/href="https:\/\/(www\.edu-casio\.es|hpcalcs\.com|education\.ti\.com)\//.test(fila)) aviso(`${nombre}: sin fuente del fabricante`)
+    if (!/class="valoracion valoracion--(cumple|consulta|ecuaciones|no)"/.test(fila)) aviso(`${nombre}: sin valoración`)
+  }
+}
+
 for (const [title, rutas] of titulos)
   if (rutas.length > 1) problemas.push(`title repetido "${title}": ${rutas.join(", ")}`)
 for (const [, rutas] of descripciones)
