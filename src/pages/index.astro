@@ -7,6 +7,7 @@ import Icon from "../components/Icon.astro"
 import SubjectSymbol from "../components/SubjectSymbol.astro"
 import { asignaturas } from "../data/asignaturas"
 import { orientaciones, rutaOrientaciones } from "../data/orientaciones"
+import { calculadoras, rutaCalculadoras } from "../data/calculadoras"
 import { calendario, diasEnTexto, rutaFechas } from "../data/calendario"
 import { cursos, rutaAnio, rutaAnteriores, rutaCurso, rutaExtraordinaria, rutaNombres } from "../data/examenes"
 import { editor, referenciaEditor, sitio } from "../data/sitio"
@@ -252,6 +253,11 @@ const primerAnio = cursos.findLast((c) => examenes.some((e) => e.data.anio === c
         ¿Qué nota necesitas para tu grado? Consulta las{" "}
         <a href="/notas-de-corte/">notas de corte de las universidades públicas andaluzas</a>, desde
         2010 y con datos de la Junta de Andalucía.
+      </p>
+      <p class="subjects-orientaciones">
+        ¿Dudas con tu calculadora? Mira qué{" "}
+        <a href={rutaCalculadoras}>calculadoras están permitidas en la PAU {calculadoras.anio}</a>, en qué
+        asignaturas y qué dice el fabricante de cada modelo.
       </p>
     </div>
   </section>

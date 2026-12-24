@@ -2,6 +2,7 @@ import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
 import { horaPublicacion, nuevosCadaDia, ultimosPublicados } from "../data/publicacion"
 import { asignaturas } from "../data/asignaturas"
+import { calculadoras, rutaCalculadoras } from "../data/calculadoras"
 import { calendario, rutaFechas } from "../data/calendario"
 import {
   cursos,
@@ -82,6 +83,7 @@ export const GET: APIRoute = async ({ site }) => {
     "## La prueba",
     "",
     `- [Fechas de la PAU ${calendario.anio} en Andalucía](${url(rutaFechas)}): calendario y horario`,
+    `- [Calculadoras permitidas en la PAU ${calculadoras.anio} de Andalucía](${url(rutaCalculadoras)}): requisitos, asignaturas, modelos con los datos del fabricante y sanciones`,
     `- [PAU, PEvAU, EBAU o Selectividad: ¿es lo mismo?](${url(rutaNombres)})`,
     `- [Notas de corte en Andalucía](${url("/notas-de-corte/")}): grados de las universidades públicas andaluzas desde 2010, con datos de la Junta de Andalucía`,
     "",

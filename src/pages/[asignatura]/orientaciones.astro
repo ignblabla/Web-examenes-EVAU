@@ -1,6 +1,7 @@
 ---
 import Icon from "../../components/Icon.astro"
 import { buscarAsignatura, nombreSeo } from "../../data/asignaturas"
+import { rutaCalculadoras, usaCalculadora } from "../../data/calculadoras"
 import { calendario, rutaFechas } from "../../data/calendario"
 import { anclaTema, cursos, examenesDe, nombreCompleto, nombreTema, rutaExamen, rutaFiltro, rutaNombres } from "../../data/examenes"
 import { ejercicios } from "../../data/ejercicios"
@@ -298,6 +299,14 @@ const jsonLd = {
           <>
             <h2 id="materiales">{o.tituloMateriales ?? "Calculadora y materiales permitidos"}</h2>
             <ul>{o.materiales.map((m) => <li>{m}</li>)}</ul>
+            {/* No sale del documento de orientaciones, sino de la nota informativa de la Junta. */}
+            {usaCalculadora(slug) && (
+              <p>
+                Aparte de estas orientaciones, una nota informativa de la Junta excluye también las
+                calculadoras que resuelven ecuaciones. Comprueba la tuya en{" "}
+                <a href={rutaCalculadoras}>calculadoras permitidas en la PAU de Andalucía</a>.
+              </p>
+            )}
           </>
         )
       }

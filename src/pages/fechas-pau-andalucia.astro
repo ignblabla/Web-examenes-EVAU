@@ -1,6 +1,7 @@
 ---
 import Icon from "../components/Icon.astro"
 import { asignaturas } from "../data/asignaturas"
+import { rutaCalculadoras } from "../data/calculadoras"
 import { calendario as c, diaConSemana, diasEnTexto, ordinales, rutaFechas } from "../data/calendario"
 import type { Materia } from "../data/calendario"
 import { rutaNombres } from "../data/examenes"
@@ -307,6 +308,11 @@ const jsonLd = {
           </>
         ))
       }
+      <p>
+        ¿Qué calculadora puedes llevar? Consulta las{" "}
+        <a href={rutaCalculadoras}>calculadoras permitidas en la PAU de Andalucía</a>, con los requisitos
+        y las asignaturas que la permiten.
+      </p>
       <p>
         ¿Quieres saber qué nota te piden? Mira las{" "}
         <a href="/notas-de-corte/">notas de corte de las universidades andaluzas</a>, por grado y por

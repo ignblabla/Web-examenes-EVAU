@@ -1,6 +1,7 @@
 ---
 import Icon from "./Icon.astro"
 import Logo from "./Logo.astro"
+import { rutaCalculadoras } from "../data/calculadoras"
 
 // En la portada los enlaces son anclas de la misma página; en el resto
 // de páginas apuntan a esas secciones de la portada.
@@ -12,6 +13,8 @@ const links = [
   { href: "/ingles/", label: "Inglés" },
   { href: "/frances/", label: "Francés" },
   { href: "/notas-de-corte/", label: "Notas de corte" },
+  // Solo en el menú móvil: en el de escritorio no cabe un noveno enlace.
+  { href: rutaCalculadoras, label: "Calculadoras permitidas", soloMovil: true },
   { href: `${base}#metodo`, label: "Cómo funciona" },
   { href: `${base}#convocatorias`, label: "Convocatorias" },
 ]
@@ -21,7 +24,7 @@ const links = [
   <div class="container header-inner">
     <Logo />
     <nav class="desktop-nav" aria-label="Navegación principal">
-      {links.map((link) => <a href={link.href}>{link.label}</a>)}
+      {links.filter((link) => !link.soloMovil).map((link) => <a href={link.href}>{link.label}</a>)}
     </nav>
     <a href={`${base}#asignaturas`} class="header-cta">
       Ver exámenes

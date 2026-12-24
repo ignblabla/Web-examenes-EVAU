@@ -65,7 +65,7 @@ export const orientaciones: Orientaciones[] = [
     url: "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2026-2027-Orientaciones_matematicas.pdf",
     consultado: "2026-11-12",
     publicado: "2026-11-12",
-    revisado: "2026-11-12",
+    revisado: "2026-12-24",
     resumen: [
       "El examen dura 1 hora y 30 minutos y tiene 7 ejercicios, de los que respondes 5. Cada uno vale 2 puntos.",
       "Los ejercicios 1, 2 y 3 son obligatorios. Los ejercicios 4 y 5 tienen dos opciones cada uno, de la misma área, y eliges una de cada.",
@@ -217,7 +217,7 @@ export const orientaciones: Orientaciones[] = [
       {
         pregunta: "¿Se puede usar calculadora en el examen de Matemáticas II?",
         respuesta:
-          "Sí, siempre que no sea programable ni gráfica ni pueda almacenar o transmitir datos. No se pueden prestar y todos los procesos deben estar justificados.",
+          "Sí, siempre que no sea programable ni gráfica ni pueda almacenar o transmitir datos. No se pueden prestar y todos los procesos deben estar justificados. Una nota informativa de la Junta, aparte de las orientaciones, excluye también las que resuelven ecuaciones.",
       },
       {
         pregunta: "¿Qué pasa si respondo los dos ejercicios de un bloque optativo?",
@@ -237,7 +237,7 @@ export const orientaciones: Orientaciones[] = [
     url: "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2026-2027-Orientaciones_matematicas_aplicadas.pdf",
     consultado: "2026-11-12",
     publicado: "2026-11-12",
-    revisado: "2026-11-12",
+    revisado: "2026-12-24",
     resumen: [
       "El examen dura 1 hora y 30 minutos y tiene 4 ejercicios, que valen 10 puntos en total.",
       "Un ejercicio de álgebra y programación lineal (3 puntos), uno de análisis (3 puntos) y dos de probabilidad y estadística, inferencia incluida (2 puntos cada uno).",
@@ -382,7 +382,7 @@ export const orientaciones: Orientaciones[] = [
       {
         pregunta: "¿Se puede usar calculadora en Matemáticas CCSS?",
         respuesta:
-          "Sí, siempre que no sea programable ni gráfica ni pueda almacenar o transmitir datos. Si sacas un resultado directamente con ella, tienes que explicar los pasos para obtenerlo sin calculadora.",
+          "Sí, siempre que no sea programable ni gráfica ni pueda almacenar o transmitir datos. Si sacas un resultado directamente con ella, tienes que explicar los pasos para obtenerlo sin calculadora. Una nota informativa de la Junta, aparte de las orientaciones, excluye también las que resuelven ecuaciones.",
       },
       {
         pregunta: "¿Entra la inferencia estadística?",
@@ -398,7 +398,7 @@ export const orientaciones: Orientaciones[] = [
     url: "https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2026-2027-Orientaciones_fisica.pdf",
     consultado: "2026-11-12",
     publicado: "2026-11-12",
-    revisado: "2026-11-12",
+    revisado: "2026-12-24",
     resumen: [
       "El examen dura 1 hora y 30 minutos (artículo 13.4 del Real Decreto 534/2024) y tiene 4 ejercicios, uno por bloque: campo gravitatorio, campo electromagnético, vibraciones y ondas (con la óptica geométrica) y física relativista, cuántica, nuclear y de partículas.",
       "Un ejercicio es obligatorio y puede ser de cualquier bloque. En los otros tres eliges un apartado a) y un apartado b) entre los dos que se proponen.",
