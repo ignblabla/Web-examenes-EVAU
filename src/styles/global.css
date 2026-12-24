@@ -180,10 +180,10 @@
   font-weight: 600;
 }
 
-/* Con siete enlaces, el menú se aprieta antes de pasar al menú móvil. */
-@media (max-width: 1100px) {
+/* Tailwind deja .container en 1024 px hasta los 80rem de pantalla: ahí los ocho enlaces solo caben apretados. */
+@media (width < 80rem) {
   .desktop-nav {
-    gap: 20px;
+    gap: 16px;
   }
 }
 
@@ -1238,7 +1238,7 @@ footer {
   color: var(--lime);
 }
 
-/* Con siete enlaces, por debajo de 1080 px el menú no cabe en una línea: pasa al menú móvil. */
+/* Con ocho enlaces, por debajo de 1080 px el menú no cabe en una línea: pasa al menú móvil. */
 @media (max-width: 1080px) {
   .header-inner {
     min-height: 74px;

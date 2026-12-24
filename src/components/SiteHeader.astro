@@ -11,11 +11,10 @@ const links = [
   { href: "/fisica/", label: "Física" },
   { href: "/ingles/", label: "Inglés" },
   { href: "/frances/", label: "Francés" },
+  { href: "/notas-de-corte/", label: "Notas de corte" },
   { href: `${base}#metodo`, label: "Cómo funciona" },
   { href: `${base}#convocatorias`, label: "Convocatorias" },
 ]
-// Con siete enlaces el menú de escritorio está lleno: las notas de corte van solo en el móvil.
-const linksMovil = [...links, { href: "/notas-de-corte/", label: "Notas de corte" }]
 ---
 
 <header class="site-header">
@@ -40,7 +39,7 @@ const linksMovil = [...links, { href: "/notas-de-corte/", label: "Notas de corte
     </button>
   </div>
   <nav class="mobile-nav" id="mobile-nav" aria-label="Navegación móvil" hidden>
-    {linksMovil.map((link) => <a href={link.href}>{link.label}</a>)}
+    {links.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>
 </header>
 

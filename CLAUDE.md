@@ -65,7 +65,7 @@ Notas de corte (cupo general) de las 9 universidades públicas andaluzas desde 2
 - **Nunca se rellena un año sin dato** (se ve «—») ni se unen códigos distintos (`PETICION`). «N.P.» es un 5,000 para Bachillerato y ciclo preferente, y la cifra publicada solo vale para el ciclo no preferente. Los demás cupos no se publican.
 - **Páginas de grado:** solo las de `src/data/notas-corte-grados.ts` (grados en 5 o más universidades), con su tabla de equivalencias de nombres, revisada a mano. El build falla si una variante ya no existe y avisa si otro grado llega a 5 universidades. Cálculos en `src/data/notas-corte.ts` y nombres en `src/data/notas-corte-nombres.ts`.
 - **Buscador:** `src/components/notas/BuscadorNotas.astro`. Pide `/notas-de-corte/datos.json` (máximo 60 KB con gzip) al primer uso y guarda los filtros en la URL. Su script no debe importar `notas-corte.ts`, que arrastra todos los datos.
-- El menú de escritorio no la enlaza: con un octavo enlace hay saltos de línea entre 1101 y 1200 px. Está en el menú móvil, el pie y la portada.
+- Está en el menú de escritorio y en el móvil (`SiteHeader.astro`), en el pie y en la portada. Con ocho enlaces el menú de escritorio está lleno: entre 1081 y 1279 px de pantalla va apretado, porque la clase `container` de Tailwind se queda en 1024 px, y un noveno no cabe.
 
 ## SEO: dónde se define cada cosa
 
