@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
+import { calculadoras, rutaCalculadoras } from "./calculadoras"
 import { calendario, rutaFechas } from "./calendario"
 import { fechasNombres, rutaNombres } from "./examenes"
 import { orientaciones, rutaOrientaciones } from "./orientaciones"
@@ -120,10 +121,11 @@ export function fechasDe(ruta: string) {
 }
 
 // Páginas que no salen de la colección y cuya revisión se anota a mano en su archivo de datos:
-// las orientaciones, el calendario y la página de PAU, PEvAU, EBAU.
+// las orientaciones, el calendario, las calculadoras y la página de PAU, PEvAU, EBAU.
 const fechasFijas = new Map<string, string>([
   ...orientaciones.map((o): [string, string] => [rutaOrientaciones(o.asignatura), o.revisado]),
   [rutaFechas, calendario.actualizado],
+  [rutaCalculadoras, calculadoras.actualizado],
   [rutaNombres, fechasNombres.revisado],
 ])
 

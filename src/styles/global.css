@@ -4249,6 +4249,237 @@ footer {
   margin: 22px 0 0;
 }
 
+/* ---------- Calculadoras permitidas ---------- */
+
+.legal-sheet ol {
+  margin: 0 0 14px;
+  padding-left: 22px;
+  list-style: decimal;
+}
+
+.calculadoras td,
+.calculadoras th,
+.calculadoras caption,
+.calculadoras .fechas-meta,
+.calculadoras .orientaciones-notas li,
+.calculadoras-fuentes li {
+  text-align: left;
+  hyphens: manual;
+}
+
+.calculadoras .modelos-aviso {
+  max-width: none;
+  margin: 0 0 18px;
+}
+
+.modelos-aviso strong {
+  font-weight: 700;
+}
+
+.modelos-resultado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 38px;
+  margin: 14px 0 0;
+}
+
+.modelos-resultado p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* relative: los textos ocultos de las celdas se quedan dentro de la caja. */
+.tabla-fichas {
+  position: relative;
+}
+
+.tabla-fichas tr[hidden] {
+  display: none !important;
+}
+
+.tabla-asignaturas .si-no {
+  display: inline-block;
+  min-width: 40px;
+  padding: 1px 10px;
+  border: 1px solid var(--teal);
+  background: var(--teal);
+  color: white;
+  text-align: center;
+}
+
+.tabla-asignaturas .si-no--no {
+  border-color: #7d8884;
+  background: white;
+  color: var(--ink);
+}
+
+.tabla-modelos caption {
+  padding: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.modelo-marca {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.modelo-nombre {
+  white-space: nowrap;
+}
+
+.modelo-fuentes {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.valoracion {
+  display: block;
+  padding: 4px 8px;
+  border-left: 4px solid var(--coral-text);
+  background: #f8dcd5;
+  line-height: 1.35;
+}
+
+.valoracion--cumple {
+  border-left-color: var(--teal);
+  background: #dcefe8;
+}
+
+.valoracion--consulta {
+  border-left-color: #8a6510;
+  background: #f8e8bd;
+}
+
+.modelo-valoracion > span {
+  display: block;
+  margin-top: 6px;
+}
+
+/* Con sitio, la tabla de modelos ocupa también parte del margen de la hoja. */
+@media (min-width: 861px) {
+  .calculadoras .tabla-modelos {
+    margin-inline: -36px;
+  }
+
+  .calculadoras .tabla-modelos table {
+    table-layout: fixed;
+    font-size: 13px;
+  }
+
+  .tabla-modelos thead th {
+    font-size: 12px;
+    line-height: 1.35;
+    vertical-align: bottom;
+  }
+
+  .tabla-modelos th:nth-child(1) { width: 15%; }
+  .tabla-modelos th:nth-child(2) { width: 12%; }
+  .tabla-modelos th:nth-child(3) { width: 8%; }
+  .tabla-modelos th:nth-child(4) { width: 17%; }
+  .tabla-modelos th:nth-child(5) { width: 14%; }
+  .tabla-modelos th:nth-child(6) { width: 17%; }
+  .tabla-modelos th:nth-child(7) { width: 17%; }
+
+  .tabla-asignaturas th:first-child {
+    width: 36%;
+  }
+}
+
+/* En pantallas estrechas, cada fila es una ficha: nada se desplaza en horizontal. */
+@media (max-width: 860px) {
+  .calculadoras .tabla-fichas {
+    overflow-x: visible;
+    background: none;
+  }
+
+  .tabla-fichas::before {
+    content: none !important;
+  }
+
+  .calculadoras .tabla-fichas table {
+    display: block;
+    min-width: 0;
+  }
+
+  .tabla-fichas caption,
+  .tabla-fichas tbody {
+    display: block;
+  }
+
+  .tabla-fichas thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .tabla-fichas th,
+  .tabla-fichas td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .tabla-asignaturas tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .tabla-asignaturas td:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .tabla-modelos tr {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .tabla-modelos th[scope="row"] {
+    font-size: 17px;
+  }
+
+  .tabla-modelos .modelo-fuentes {
+    font-size: 14px;
+  }
+
+  /* La valoración, justo debajo del modelo. */
+  .tabla-modelos .modelo-valoracion {
+    order: -1;
+    margin: 4px 0 6px;
+  }
+
+  .tabla-modelos th[scope="row"] {
+    order: -2;
+  }
+
+  .tabla-modelos td[data-etiqueta]::before {
+    content: attr(data-etiqueta) ": ";
+    color: var(--ink);
+    font-weight: 600;
+  }
+}
+
 /* ---------- Notas de corte ---------- */
 
 /* Lo primero es el buscador o la tabla: menos aire que en los exámenes entre la cabecera y ellos. */

@@ -1,0 +1,476 @@
+---
+import Icon from "../components/Icon.astro"
+import { asignaturas } from "../data/asignaturas"
+import {
+  asignaturasCalculadora,
+  calculadoras as c,
+  conCalculadora,
+  fespm,
+  fuentes,
+  modelos,
+  rutaCalculadoras,
+  totalModelos,
+  valoraciones,
+  type ClaveFuente,
+} from "../data/calculadoras"
+import { calendario, rutaFechas } from "../data/calendario"
+import { fechaLarga } from "../data/fechas"
+import { editor, migas, persona, referenciaAutor, referenciaEditor } from "../data/sitio"
+import Base from "../layouts/Base.astro"
+
+// Qué calculadora se puede llevar a la PAU. Los datos (asignaturas, modelos y fuentes) están en
+// src/data/calculadoras.ts; aquí van los textos, sacados de esas fuentes. La URL no lleva año.
+const titulo = `Calculadoras permitidas en la PAU ${c.anio} de Andalucía`
+const descripcion = `¿Qué calculadora puedes llevar a la Selectividad de Andalucía (PAU ${c.anio})? Requisitos, asignaturas que la permiten, modelos uno a uno y sanciones.`
+const h1 = `Calculadoras permitidas en la Selectividad de Andalucía: cuál puedes llevar a la PAU ${c.anio}`
+
+const numeros = ["cero", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"]
+const cuantas = numeros[conCalculadora.length]
+
+const nombre = (slug: string) => asignaturas.find((a) => a.slug === slug)?.nombre ?? slug
+const orientaciones: { clave: ClaveFuente; nombre: string }[] = asignaturasCalculadora.flatMap((a) =>
+  a.fuentes
+    .filter((f) => fuentes[f].nombre.startsWith("Orientaciones"))
+    .map((clave) => ({ clave, nombre: a.nombre })),
+)
+const documentos = (["nota", "material", "materialNoviembre", "normativa2526", "material2526"] as const).map((f) => fuentes[f])
+
+const faqs = [
+  {
+    pregunta: "¿Puedo llevar la fx-991?",
+    respuesta:
+      "Según la nota informativa de la Junta, no. Las tres versiones que hemos revisado (fx-991ES PLUS, fx-991SP X II y fx-991SP CW) resuelven ecuaciones, y las fx-570 equivalentes también. El documento de material no menciona las ecuaciones, pero lo prudente es llevar otra.",
+  },
+  {
+    pregunta: "Ya tengo una que resuelve ecuaciones, ¿qué hago?",
+    respuesta:
+      "Lo prudente es llevar otra que no las resuelva y practicar con ella. Si quieres usar la tuya, pide antes una confirmación por escrito a tu instituto o a tu universidad. Puede que no te la den: la nota dice que la organización de la prueba no puede aconsejar ni seleccionar modelos.",
+  },
+  {
+    pregunta: "¿Vale una calculadora antigua?",
+    respuesta:
+      "Los documentos que hemos revisado no ponen límite de antigüedad: importa lo que hace, no el año. No des por hecho que una antigua es más sencilla. La fx-991SP X II, por ejemplo, es anterior a la fx-991SP CW y también resuelve ecuaciones.",
+  },
+  {
+    pregunta: "¿Vale una calculadora gráfica en modo examen?",
+    respuesta:
+      "No cuentes con ello. El documento de material excluye las gráficas y las programables, y ningún documento de la Junta que hemos revisado menciona el modo examen.",
+  },
+  {
+    pregunta: "¿Puedo usar el móvil como calculadora?",
+    respuesta:
+      "No. Que te detecten un móvil se considera copiar, así que déjalo fuera de tu alcance. La normativa de 2025-2026 solo hacía una excepción con los dispositivos móviles necesarios por motivos médicos, con solicitud previa y supervisión del tribunal. Si es tu caso, pregunta con tiempo en tu instituto.",
+  },
+  {
+    pregunta: "¿Me pueden dejar una calculadora durante el examen?",
+    respuesta:
+      "En Matemáticas II, no: sus orientaciones prohíben el préstamo entre estudiantes. En las orientaciones de las demás asignaturas no aparece esa prohibición, pero tampoco dicen que se pueda.",
+  },
+]
+
+const url = new URL(Astro.url.pathname, Astro.site).href
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    editor(Astro.site),
+    persona(Astro.site),
+    {
+      "@type": "Article",
+      "@id": `${url}#articulo`,
+      headline: h1,
+      name: titulo,
+      description: descripcion,
+      url,
+      mainEntityOfPage: url,
+      image: new URL("/og/inicio.png", Astro.site).href,
+      inLanguage: "es",
+      datePublished: c.publicado,
+      dateModified: c.actualizado,
+      author: referenciaAutor(Astro.site),
+      publisher: referenciaEditor(Astro.site),
+      isAccessibleForFree: true,
+      citation: Object.values(fuentes).map((f) => f.url),
+      about: [
+        { "@type": "Thing", name: "Prueba de Acceso a la Universidad (PAU) de Andalucía" },
+        { "@type": "Thing", name: "Selectividad" },
+        { "@type": "Thing", name: "Calculadora científica" },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${url}#preguntas`,
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.pregunta,
+        acceptedAnswer: { "@type": "Answer", text: f.respuesta },
+      })),
+    },
+    migas(Astro.site, [{ nombre: "Calculadoras permitidas", ruta: rutaCalculadoras }]),
+  ],
+}
+
+// Las tablas se ven como fichas en pantallas estrechas (display distinto del de una tabla). Los
+// role explícitos mantienen la tabla para los lectores de pantalla.
+const columnas = [
+  "Modelo",
+  "Programable",
+  "Gráfica",
+  "Guarda o transmite datos",
+  "Resuelve ecuaciones",
+  "Otras funciones avanzadas",
+  "Valoración",
+]
+---
+
+<Base title={titulo} description={descripcion} jsonLd={jsonLd} type="article" modified={c.actualizado}>
+  <noscript slot="head"><style is:inline>.modelos-filtro{display:none!important}</style></noscript>
+  <section class="hero exam-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta">
+        <a href="/">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Calculadoras permitidas</span>
+      </nav>
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Selectividad Andalucía · Curso {c.curso}
+      </div>
+      <h1>
+        Calculadoras permitidas en la Selectividad de Andalucía:
+        <br />
+        <em>cuál puedes llevar a la PAU {c.anio}</em>
+      </h1>
+      <p class="hero-lead" id="respuesta">
+        Lleva una calculadora que no sea programable ni gráfica, no guarde ni transmita datos y no
+        resuelva ecuaciones. Puedes usarla en {cuantas} asignaturas, entre ellas Matemáticas II,
+        Matemáticas CCSS y Física. La Junta no publica una lista de modelos: eres tú quien
+        tiene que comprobar que la tuya cumple.
+      </p>
+      <p class="fechas-meta">
+        <a href="#modelos">Busca tu modelo</a> o mira <a href="#sanciones">qué te juegas si no cumple</a>.
+        Última actualización: <time datetime={c.actualizado}>{fechaLarga(c.actualizado)}</time>.
+      </p>
+    </div>
+  </section>
+
+  <section class="legal-body">
+    <article class="legal-sheet orientaciones calculadoras">
+      <h2 id="asignaturas">En qué asignaturas puedes usarla</h2>
+      <p>
+        En {cuantas}, según el{" "}
+        <a href={fuentes.material.url} rel="noopener" target="_blank">documento de material permitido
+        del curso {fuentes.material.curso}</a>. En todas pide que la calculadora no sea programable, ni
+        gráfica, ni pueda almacenar o transmitir datos.
+      </p>
+      <div class="legal-table tabla-fichas tabla-asignaturas">
+        <table role="table">
+          <caption class="visualmente-oculto">Asignaturas de la PAU {c.anio} en las que se puede usar calculadora</caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Asignatura</th>
+              <th scope="col" role="columnheader">Calculadora</th>
+              <th scope="col" role="columnheader">Ten en cuenta</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {
+              asignaturasCalculadora.map((a) => (
+                <tr role="row">
+                  <th scope="row" role="rowheader">
+                    {a.asignaturas?.length === 1 ? <a href={`/${a.asignaturas[0]}/`}>{a.nombre}</a> : a.nombre}
+                  </th>
+                  <td role="cell">
+                    <strong class:list={["si-no", a.permitida ? "si-no--si" : "si-no--no"]}>{a.permitida ? "Sí" : "No"}</strong>
+                  </td>
+                  <td role="cell">
+                    {a.detalle}
+                    {a.asignaturas && a.asignaturas.length > 1 && (
+                      <>
+                        {" "}Exámenes resueltos de{" "}
+                        {a.asignaturas.map((s, i) => (
+                          <>{i > 0 && " y "}<a href={`/${s}/`}>{nombre(s)}</a></>
+                        ))}.
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="comprobar">Cómo saber si la tuya cumple</h2>
+      <ol>
+        <li>
+          <strong>Mira el modelo completo</strong>, con las letras del final. Cambian mucho: la
+          fx-95ES PLUS comparte guía con la fx-82ES PLUS, pero resuelve ecuaciones.
+        </li>
+        <li>
+          <strong>Abre el manual en la web del fabricante</strong> y lee el índice y la lista de modos.
+        </li>
+        <li>
+          <strong>No la lleves</strong> si tiene programas (PROG, Python), gráficas (Graph),
+          ecuaciones (EQN, Ecuación, SOLVE) o conexión con un ordenador u otra calculadora (USB, LINK).
+        </li>
+        <li>
+          <strong>Consúltalo antes en tu instituto o en tu universidad</strong> si tiene matrices, vectores, integrales (∫), derivadas
+          (d/dx), tabla de funciones, hoja de cálculo o código QR. La nota informativa de la Junta
+          excluye «otros cálculos más complejos» y no dice cuáles son.
+        </li>
+      </ol>
+      <p>
+        Todas las científicas de la tabla tienen memorias numéricas (M, A, B…). Ningún documento de
+        la Junta aclara si eso cuenta como «almacenar datos», así que no lo damos por resuelto: si te
+        preocupa, pregúntalo.
+      </p>
+
+      <h2 id="modelos">Qué dice el fabricante de cada modelo</h2>
+      <p class="fechas-meta modelos-aviso">
+        <strong>Valoración orientativa nuestra a partir de los datos del fabricante. La Junta no publica
+        una lista de modelos.</strong>
+      </p>
+      <form class="buscador modelos-filtro" id="modelos-filtro" role="search" aria-label="Buscar un modelo en la tabla" autocomplete="off">
+        <div class="buscador-campo buscador-campo--q">
+          <label for="modelo">Tu modelo</label>
+          <input type="search" id="modelo" placeholder="fx-82, HP, TI-30…" aria-controls="tabla-modelos" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+        </div>
+      </form>
+      <div class="modelos-resultado modelos-filtro">
+        <p id="modelos-estado" role="status">{totalModelos} modelos</p>
+        <button type="button" class="exam-filter" id="modelos-todos" hidden>Ver todos</button>
+      </div>
+      <div class="legal-table tabla-fichas tabla-modelos" id="tabla-modelos">
+        <table role="table">
+          <caption>
+            Funciones según la web o el manual de cada fabricante, consultados el {fechaLarga(c.actualizado)}.
+            «No» quiere decir que el fabricante no incluye esa función en sus datos.
+          </caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              {columnas.map((columna) => <th scope="col" role="columnheader">{columna}</th>)}
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {
+              modelos.map((m) => (
+                <tr role="row" data-modelo={m.modelos.map((x) => `${m.marca} ${x}`).join("|")}>
+                  <th scope="row" role="rowheader">
+                    <span class="modelo-marca">{m.marca}</span>
+                    {m.modelos.map((x, i) => (
+                      <>{i > 0 && " y "}<span class="modelo-nombre">{x}</span></>
+                    ))}
+                    <span class="modelo-fuentes">
+                      {m.fuentes.map((f, i) => (
+                        <>
+                          {i > 0 && " · "}
+                          <a href={f.url} rel="noopener" target="_blank">{f.nombre}<span class="visualmente-oculto"> de la {m.modelos.join(" y ")}</span></a>
+                        </>
+                      ))}
+                    </span>
+                  </th>
+                  {[m.programable, m.grafica, m.datos, m.ecuaciones, m.otras].map((valor, i) => (
+                    <td role="cell" data-etiqueta={columnas[i + 1]}>{valor}</td>
+                  ))}
+                  <td role="cell" class="modelo-valoracion">
+                    <strong class={`valoracion valoracion--${m.valoracion}`}>{valoraciones[m.valoracion]}</strong>
+                    <span>{m.motivo}</span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <ul class="orientaciones-notas">
+        <li>
+          <strong>{valoraciones.cumple}:</strong> en sus datos no aparece ninguna función excluida. Queda la
+          duda de las memorias numéricas.
+        </li>
+        <li>
+          <strong>{valoraciones.consulta}:</strong> no resuelve ecuaciones, pero tiene otra función y la
+          nota no aclara si es avanzada.
+        </li>
+        <li>
+          <strong>{valoraciones.ecuaciones}:</strong> resuelve ecuaciones. Los demás documentos no
+          hablan de ellas; lo explicamos justo debajo.
+        </li>
+        <li>
+          <strong>{valoraciones.no}:</strong> es gráfica o programable, o transmite datos.
+        </li>
+        <li>
+          La estadística, habitual en las científicas, no cambia la valoración.
+        </li>
+      </ul>
+
+      <h2 id="ecuaciones">Ecuaciones: qué dice cada documento</h2>
+      <p>Los documentos de la Junta no dicen lo mismo sobre las calculadoras que resuelven ecuaciones:</p>
+      <ul>
+        <li>
+          La <a href={fuentes.nota.url} rel="noopener" target="_blank">nota informativa sobre
+          calculadoras</a> excluye las que incorporen «funciones avanzadas, como la resolución de
+          ecuaciones u otros cálculos más complejos». No lleva fecha; el archivo del servidor es del 9 de
+          noviembre de 2026.
+        </li>
+        <li>
+          El <a href={fuentes.material.url} rel="noopener" target="_blank">documento de material de {fuentes.material.curso}</a> y
+          las orientaciones de las {cuantas} asignaturas no dicen nada de calculadoras que resuelvan
+          ecuaciones. Una{" "}
+          <a href={fuentes.materialNoviembre.url} rel="noopener" target="_blank">versión anterior del
+          documento de material</a>, con la misma fecha que la nota en el servidor, sí las excluía. La que
+          enlaza ahora la Junta es del 1 de diciembre y ya no lo hace.
+        </li>
+        <li>
+          La última normativa completa publicada,{" "}
+          <a href={fuentes.normativa2526.url} rel="noopener" target="_blank">la de {fuentes.normativa2526.curso}</a>,
+          tampoco las menciona.
+          {c.pendienteNormativa && ` La de ${c.curso} no había salido en el BOJA el ${fechaLarga(c.actualizado)}; actualizaremos esta página cuando se publique.`}
+        </li>
+      </ul>
+      <p>
+        La Federación Española de Sociedades de Profesores de Matemáticas (FESPM) anunció el {fechaLarga(fespm.fecha)} que
+        emprenderá acciones de impugnación (<a href={fespm.url} rel="noopener" target="_blank">{fespm.nombre}</a>).
+        Mientras la Junta no lo aclare, lo más seguro es llevar una que no resuelva ecuaciones.
+      </p>
+
+      <h2 id="sanciones">Qué pasa si hay dudas y qué se considera copiar</h2>
+      <p>La nota informativa distingue dos casos, con consecuencias muy distintas:</p>
+      <h3>Se considera que estás copiando</h3>
+      <p>
+        Basta con que detecten que tienes una calculadora, un móvil, unos «audífonos» u otro dispositivo
+        electrónico programable, con funciones avanzadas como resolver ecuaciones, o capaz de almacenar o
+        transmitir voz o datos. Tampoco puedes usar relojes, gafas ni dispositivos similares con
+        prestaciones equivalentes. Todo debe quedar fuera de tu alcance.
+      </p>
+      <p>
+        <strong>Consecuencia:</strong> sales del examen en el momento, no puedes presentarte a ningún otro
+        de la misma convocatoria y los que ya has hecho se califican con cero. No te devuelven las tasas.
+      </p>
+      <h3>Hay dudas sobre tu modelo</h3>
+      <p>
+        No te quitan la calculadora. Le hacen una foto o anotan el modelo y levantan un acta, que firmáis
+        las personas responsables de la sede, tú y un representante del centro.
+      </p>
+      <p>
+        <strong>Consecuencia:</strong> si después se comprueba que no cumple, se anula solo ese examen, con
+        un cero en esa materia. Las demás notas no cambian.
+      </p>
+      <h3>¿Qué caso se aplica si resuelve ecuaciones?</h3>
+      <p>
+        La nota no lo aclara del todo. Incluye esas calculadoras entre lo que se considera copiar y, a la
+        vez, prevé el acta cuando hay dudas sobre el modelo. No podemos decirte cuál de los dos te
+        aplicarían.
+      </p>
+      <p>
+        El <a href={fuentes.normativa2526.url} rel="noopener" target="_blank">apartado 7.4 de la normativa
+        de {fuentes.normativa2526.curso}</a> preveía las mismas consecuencias, sin mencionar las funciones avanzadas.
+      </p>
+
+      <h2 id="consejos">Antes del examen</h2>
+      <ul>
+        <li>Lleva tu propia calculadora y no cuentes con la de nadie.</li>
+        <li>Comprueba las pilas unos días antes, con tiempo para cambiarlas.</li>
+        <li>
+          Practica con la misma que vayas a llevar. Tienes exámenes resueltos de{" "}
+          <a href="/matematicas-ii/">Matemáticas II</a>,{" "}
+          <a href="/matematicas-aplicadas/">Matemáticas CCSS</a> y <a href="/fisica/">Física</a>.
+        </li>
+        <li>Apunta el modelo exacto: si hay dudas, es el dato que se recoge.</li>
+        <li>
+          Mira a qué hora es cada examen en las <a href={rutaFechas}>fechas de la PAU {calendario.anio}</a>.
+        </li>
+      </ul>
+
+      <h2 id="preguntas">Preguntas frecuentes</h2>
+      {
+        faqs.map((f) => (
+          <>
+            <h3>{f.pregunta}</h3>
+            <p>{f.respuesta}</p>
+          </>
+        ))
+      }
+
+      <h2 id="fuentes">Fuentes oficiales</h2>
+      <ul class="calculadoras-fuentes">
+        {
+          documentos.map((f) => (
+            <li>
+              <a href={f.url} rel="noopener" target="_blank">{f.nombre}</a>. Curso: {f.curso}. Consultado el{" "}
+              <time datetime={f.consultado}>{fechaLarga(f.consultado)}</time>. {f.nota}
+            </li>
+          ))
+        }
+        <li>
+          Directrices y orientaciones del curso {c.curso}, consultadas el{" "}
+          <time datetime={fuentes.matematicas.consultado}>{fechaLarga(fuentes.matematicas.consultado)}</time>:{" "}
+          {orientaciones.map((o, i) => (
+            <>{i > 0 && (i === orientaciones.length - 1 ? " y " : ", ")}<a href={fuentes[o.clave].url} rel="noopener" target="_blank">{o.nombre}</a></>
+          ))}.
+        </li>
+        <li>
+          Datos de los modelos: webs y manuales de Casio, HP y Texas Instruments, enlazados en cada fila
+          de <a href="#modelos">la tabla</a>.
+        </li>
+      </ul>
+      <p class="orientaciones-revision">
+        Esta web no es oficial ni está vinculada a la Junta de Andalucía, a las universidades o a los
+        fabricantes. Si un documento oficial dice otra cosa, vale el documento. Página actualizada el{" "}
+        <time datetime={c.actualizado}>{fechaLarga(c.actualizado)}</time>.
+      </p>
+    </article>
+
+    <div class="container orientaciones-volver">
+      <a href="/#asignaturas" class="button button--dark">
+        Ver los exámenes resueltos
+        <Icon name="arrow-up-right" />
+      </a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { normalizar } from "../data/notas-corte-nombres"
+
+  // Filtro de la tabla de modelos: cada palabra escrita tiene que estar en la marca o en el modelo, sin
+  // contar guiones ni espacios ("fx 991", "fx991" y "991 cw" encuentran la fx-991SP CW).
+  const campo = document.querySelector<HTMLInputElement>("#modelo")!
+  const estado = document.getElementById("modelos-estado")!
+  const todos = document.getElementById("modelos-todos") as HTMLButtonElement
+  const tabla = document.getElementById("tabla-modelos")!
+  const compacto = (texto: string) => normalizar(texto).replace(/[^a-z0-9+]/g, "")
+  const filas = [...tabla.querySelectorAll<HTMLElement>("tr[data-modelo]")].map((fila) => ({
+    fila,
+    // Cada modelo de la fila por separado, con su marca delante.
+    textos: fila.dataset.modelo!.split("|").map(compacto),
+  }))
+  const total = filas.reduce((suma, f) => suma + f.textos.length, 0)
+
+  function filtrar() {
+    const escrito = campo.value.trim()
+    const palabras = escrito.split(/\s+/).map(compacto).filter(Boolean)
+    let modelos = 0
+    for (const f of filas) {
+      const visible = f.textos.some((texto) => palabras.every((p) => texto.includes(p)))
+      f.fila.hidden = !visible
+      if (visible) modelos += f.textos.length
+    }
+    tabla.hidden = modelos === 0
+    todos.hidden = !escrito
+    estado.textContent = modelos === 0
+      ? `No tenemos «${escrito}» en la tabla. Eso no quiere decir que no cumpla: compruébalo con los pasos de arriba.`
+      : modelos === total
+        ? `${total} modelos`
+        : `${modelos} de ${total} modelos`
+  }
+
+  campo.addEventListener("input", filtrar)
+  document.getElementById("modelos-filtro")!.addEventListener("submit", (e) => e.preventDefault())
+  todos.addEventListener("click", () => {
+    campo.value = ""
+    filtrar()
+    campo.focus()
+  })
+  // Al volver atrás, el navegador puede conservar lo escrito.
+  if (campo.value) filtrar()
+</script>
