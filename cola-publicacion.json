@@ -434,18 +434,18 @@
       "anio": 2025,
       "convocatoria": "reserva-2",
       "archivo": "src/content/examenes/fisica/2025/reserva-2.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-26",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-26T10:01:18+01:00"
     },
     {
       "asignatura": "ingles",
       "anio": 2025,
       "convocatoria": "reserva-2",
       "archivo": "src/content/examenes/ingles/2025/reserva-2.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-26",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-26T10:01:18+01:00"
     },
     {
       "asignatura": "frances",
