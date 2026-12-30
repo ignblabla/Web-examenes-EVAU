@@ -506,18 +506,18 @@
       "anio": 2025,
       "convocatoria": "reserva-4",
       "archivo": "src/content/examenes/matematicas-ii/2025/reserva-4.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-30",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-30T10:01:30+01:00"
     },
     {
       "asignatura": "matematicas-aplicadas",
       "anio": 2025,
       "convocatoria": "reserva-4",
       "archivo": "src/content/examenes/matematicas-aplicadas/2025/reserva-4.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2026-12-30",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2026-12-30T10:01:30+01:00"
     },
     {
       "asignatura": "fisica",
