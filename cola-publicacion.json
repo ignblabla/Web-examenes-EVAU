@@ -542,18 +542,18 @@
       "anio": 2025,
       "convocatoria": "reserva-4",
       "archivo": "src/content/examenes/frances/2025/reserva-4.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2027-01-01",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2027-01-01T10:01:16+01:00"
     },
     {
       "asignatura": "matematicas-ii",
       "anio": 2024,
       "convocatoria": "junio",
       "archivo": "src/content/examenes/matematicas-ii/2024/junio.mdx",
-      "estado": "pendiente",
+      "estado": "publicado",
       "fechaPrevista": "2027-01-01",
-      "fechaPublicacion": ""
+      "fechaPublicacion": "2027-01-01T10:01:16+01:00"
     },
     {
       "asignatura": "matematicas-aplicadas",
